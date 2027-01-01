@@ -1,9 +1,9 @@
 // محرر الدروس — تعديل العنوان والدقايق وبلوكات الدرس من غير كود.
 // الحفظ بيستخدم PATCH /api/lessons/:id (متاح للأدوار الإدارية بس).
-import { chip, ar, mix } from '../ui/primitives.js?v=30';
-import { character } from '../ui/characters.js?v=30';
-import { session } from '../api.js?v=30';
-import { contentApi } from '../api.js?v=30';
+import { chip, ar, mix } from '../ui/primitives.js?v=31';
+import { character } from '../ui/characters.js?v=31';
+import { session } from '../api.js?v=31';
+import { contentApi } from '../api.js?v=31';
 
 const TYPES = [
   ['dialogue', 'حوار'],
@@ -175,12 +175,13 @@ export const render = () => {
         <span id="dirtyHost">${isDirty() ? chip('تغييرات مش محفوظة', 'lilac') : ''}</span>
         ${undo ? '<button class="btn btn-ghost" id="undo">تراجع</button>' : ''}
         <button class="btn btn-ghost" id="togglePreview">${preview ? 'إخفاء المعاينة' : 'معاينة'}</button>
-        <button class="btn btn-primary" id="save" ${isDirty() ? '' : 'disabled'}>احفظ التعديلات</button>
+        <button class="btn btn-primary" id="save" ${isDirty() ? '' : 'aria-disabled="true" style="opacity:.55"'}>احفظ التعديلات</button>
       </div>
     </div>
     ${status === 'saved' ? '<p class="fine" style="margin-top:12px;color:var(--ink-2)">اتحفظ ✓</p>' : ''}
     ${status === 'error' ? `<p class="fine" id="edErr" style="margin-top:12px;color:var(--bad)">${errorText || 'الحفظ فشل — جرّب تاني.'}</p>` : ''}
     ${status === 'saving' ? '<p class="fine" style="margin-top:12px">بيحفظ…</p>' : ''}
+    ${status === 'nochange' ? '<p class="fine" style="margin-top:12px;color:var(--ink-2)">مفيش تغييرات لسه — عدّل حاجة الأول.</p>' : ''}
 
     <section class="card" style="margin-top:18px">
       <div class="fine">بيانات الدرس</div>
@@ -344,6 +345,11 @@ const bind = (root, params) => {
         if (bi < 0) draft[f] = f === 'minutes' ? Number(val) : val;
         else if (draft.blocks[bi]) draft.blocks[bi][f] = val;
       });
+      if (!isDirty()) {
+        status = 'nochange';
+        rerender(root, params);
+        return;
+      }
       const bad = validate();
       if (bad) { status = 'error'; errorText = bad; rerender(root, params); return; }
       status = 'saving'; errorText = '';
