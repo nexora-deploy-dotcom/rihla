@@ -1,8 +1,8 @@
-import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js?v=69';
+import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js?v=70';
 // جمع «دروس مكتملة» بصيغة عربية صح — محليًا عشان ما نعتمدش على تصدير جديد في primitives
 const doneLabel = (n) => n === 1 ? 'درس واحد مكتمل' : n === 2 ? 'درسان مكتملان' : n <= 10 ? `${ar(n)} دروس مكتملة` : `${ar(n)} درسًا مكتملًا`;
-import { state, todayMinutes } from '../state.js?v=69';
-import { session, contentApi } from '../api.js?v=69';
+import { state, todayMinutes } from '../state.js?v=70';
+import { session, contentApi } from '../api.js?v=70';
 
 // المسار اللي الطالب اختاره في الـonboarding (لو مفيش، JavaScript افتراضي)
 const chosenPath = () => {
@@ -49,7 +49,9 @@ export const render = () => {
     <div class="grid-2" style="margin-top:24px">
       ${firstRun
         ? ticket({ head: 'أول خطوة', title: next ? next.title : 'ابدأ بمسار Python', meta: next ? `الأساسيات · ${minutesLabel(next.minutes)}` : 'اختار مسارك الأول', code: 'RHL-FIRST-01', cut: '58%' })
-        : ticket({ head: 'كمّل من حيث وقفت', title: next ? next.title : 'الدرس الجاي', meta: next ? `${minutesLabel(next.minutes)} · الدرس ${ar(next.position)}` : '', code: 'RHL-NEXT', cut: '58%' })}
+        : next
+          ? ticket({ head: 'كمّل من حيث وقفت', title: next.title, meta: `${minutesLabel(next.minutes)} · الدرس ${ar(next.position)}`, code: 'RHL-NEXT', cut: '58%' })
+          : ticket({ head: 'خلصت المسارات كلها', title: 'جرّب الاختبارات واجمع الماسات', meta: 'اختبار لكل مسار — وأفضل نتيجة بتتحفظ', code: 'RHL-ALL', cut: '58%' })}
       <div class="card">
         <h3>هدف النهاردة</h3>
         <p class="sub">${ar(today)} من ${ar(goal)} دقيقة</p>
@@ -92,7 +94,20 @@ export const load = async () => {
   } catch {}
   const done = new Set((state.progress || []).filter(p => p.done).map(p => p.lesson_id));
   const list = state.lessons || [];
-  state.nextLesson = list.find(l => !done.has(l.id)) || list[0] || null;
+  // أول درس مش مكتمل في المسار المختار
+  let next = list.find(l => !done.has(l.id)) || null;
+  // المسار خلص؟ دوّر على أول درس مش مكتمل في أي مسار تاني (بدل ما نرجع لأول درس مكتمل)
+  if (!next) {
+    for (const p of (state.paths || [])) {
+      if (p.id === pid) continue;
+      try {
+        const { lessons } = await contentApi.lessons(p.id);
+        const cand = (lessons || []).find(l => !done.has(l.id));
+        if (cand) { next = cand; break; }
+      } catch {}
+    }
+  }
+  state.nextLesson = next;
 };
 
 export const mount = () => {
