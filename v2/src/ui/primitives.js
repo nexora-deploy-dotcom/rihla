@@ -85,6 +85,7 @@ export const plural = (n, one, two, few, many) => {
   return many.replace('%n', ar(n));
 };
 export const lessonsLabel = (n) => plural(n, 'درس واحد', 'درسان', '%n دروس', '%n درسًا');
+export const lessonsDoneLabel = (n) => plural(n, 'درس واحد مكتمل', 'درسان مكتملان', '%n دروس مكتملة', '%n درسًا مكتملًا');
 export const minutesLabel = (n) => plural(n, 'دقيقة واحدة', 'دقيقتين', '%n دقايق', '%n دقيقة');
 
 export const chip = (text, tone = '') => `<span class="chip ${tone}">${text}</span>`;
