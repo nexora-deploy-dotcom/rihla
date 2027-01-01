@@ -4,7 +4,7 @@ import { chip, ar, lessonsLabel, mix } from '../ui/primitives.js?v=48';
 const ICON = { python: 'Py', javascript: 'JS', html: '<>', css: '#', cpp: 'C++' };
 const iconTile = (id, tint) => `<span style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
   background:rgba(${tint || '108 60 224'} / .12);color:rgb(${tint || '108 60 224'});
-  font-family:var(--font-mono);font-size:17px;font-weight:700;flex:0 0 auto">${ICON[id] || id.slice(0, 2).toUpperCase()}</span>`;
+  font-family:var(--font-mono);font-size:17px;font-weight:700;flex:0 0 auto"><bdi dir="ltr">${ICON[id] || id.slice(0, 2).toUpperCase()}</bdi></span>`;
 
 export const render = () => `
 <main class="wrap"><section class="section">
@@ -16,7 +16,7 @@ export const render = () => `
         ${iconTile(p.id, p.tint)}
         <div style="flex:1;min-width:0">
           <div class="row" style="justify-content:space-between;gap:8px">
-            <h3 style="font-size:21px">${mix(p.name)}</h3>
+            <h3 style="font-size:21px"><bdi dir="ltr">${p.name}</bdi></h3>
             ${locked ? chip('قريبًا') : chip(lessonsLabel(p.lessons), 'lilac')}
           </div>
           <p class="sub" style="margin-top:6px">${p.subtitle || ''}</p>
