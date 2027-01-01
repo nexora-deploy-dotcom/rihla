@@ -13,9 +13,12 @@ body{
 }
 /* العربي بيتجاهل محور العرض، والـtracking السالب بيقطّع الوصلات — فبنصفّرهم */
 :lang(ar),body{font-stretch:normal;letter-spacing:0}
-.latin,[dir="ltr"],code,kbd,samp,.mono{
+.latin,[dir="ltr"]{
   font-family:var(--font-latin);
-  font-stretch:var(--wd-h);
+  font-size:calc(1em * var(--latin-scale));
+  font-weight:700;
+  font-stretch:normal;
+  letter-spacing:0;
   direction:ltr;
   unicode-bidi:isolate;
 }
@@ -58,3 +61,111 @@ img,svg{display:block;max-width:100%}
 
 .swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
 @media (max-width:640px){.swatch-grid{grid-template-columns:1fr}}
+
+/* ---------- shell ---------- */
+.topbar{
+  position:sticky;top:0;z-index:20;background:var(--violet);
+  border-bottom:3px solid var(--ink);
+}
+.topbar .in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;color:var(--paper)}
+.brand .mark{width:38px;height:38px;border-radius:12px;border:var(--line);background:var(--paper);display:grid;place-items:center;color:var(--ink);font-weight:900}
+.avatar-slot{
+  width:44px;height:44px;border-radius:999px;border:var(--line);background:var(--lilac);
+  display:grid;place-items:center;color:var(--ink-2);font-size:11px;font-weight:800;text-align:center;line-height:1.1;
+}
+.nav{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--paper);border-top:3px solid var(--ink);
+  display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;
+  color:var(--ink-2);font-size:12px;font-weight:800;border-radius:12px}
+.nav a[aria-current="page"]{color:var(--ink);background:var(--lilac)}
+.nav .dot{width:22px;height:22px;border-radius:7px;border:2px solid currentColor}
+body{padding-bottom:84px}
+@media (min-width:900px){.nav{display:none}body{padding-bottom:0}}
+
+/* ---------- layout helpers ---------- */
+.section{padding:clamp(28px,5vw,56px) 0 8px}
+.grid-2{display:grid;gap:20px}
+@media (min-width:820px){.grid-2{grid-template-columns:1.15fr .85fr;align-items:start}}
+.grid-paths{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.pane{animation:paneIn var(--dur-pane) var(--ease-pane) both}
+@keyframes paneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.choice{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  padding:18px 20px;border:var(--line);border-radius:var(--r-field);background:var(--paper);color:var(--ink);
+  font-size:var(--t-body);font-weight:700;text-align:start;transition:transform var(--dur-btn) var(--ease-pane);
+}
+.choice:hover{transform:translateY(-1px)}
+.choice[aria-pressed="true"]{background:var(--yolk)}
+.choice small{display:block;color:var(--ink-2);font-weight:500;font-size:13px;margin-top:4px}
+.week{display:flex;align-items:flex-end;gap:10px;height:110px;margin-top:16px}
+.week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.week .d i{display:block;width:100%;background:var(--violet);border:var(--line);border-radius:8px;height:0;transition:height 600ms var(--ease-pane)}
+.week .d span{font-size:12px;font-weight:800;color:var(--ink-2)}
+.week .d.today span{color:var(--ink);background:var(--yolk);border:2px solid var(--ink);border-radius:999px;padding:1px 8px}
+.list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:12px;align-items:flex-start;font-size:var(--t-body);color:var(--ink-2)}
+.list b{color:var(--ink)}
+.editor{width:100%;min-height:150px;border:var(--line);border-radius:var(--r-field);background:#150933;color:#EDE6FF;
+  font-family:var(--font-mono);font-size:14px;line-height:1.7;padding:16px;direction:ltr;text-align:left;outline:none}
+.out{margin-top:12px;border:var(--line);border-radius:var(--r-field);background:#150933;color:#C9B8FF;
+  font-family:var(--font-mono);font-size:13.5px;padding:14px;direction:ltr;text-align:left;white-space:pre-wrap;min-height:56px}
+.out.ok{border-color:var(--ink);color:#B9F5C9}
+.out.err{color:#FFB3C4}
+.table{width:100%;border-collapse:collapse;margin-top:16px}
+.table th,.table td{text-align:start;padding:14px 12px;border-bottom:3px solid var(--ink);font-size:var(--t-body)}
+.table th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:800}
+
+/* ---------- كارت التذكرة ---------- */
+.ticket{
+  position:relative;background:var(--paper);color:var(--ink);
+  border:var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-ink);
+  padding:34px 30px;overflow:hidden;
+}
+.ticket::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(45deg,var(--violet) 0 1px,#0000 1px 7px);
+  opacity:.085;
+}
+.ticket .inner{position:relative;z-index:1}
+.ticket .head{font-size:var(--t-label);font-weight:800}
+.ticket .title{font-size:var(--t-h);line-height:var(--lh-h);font-weight:var(--w-h);margin-top:8px}
+.ticket .meta{color:var(--ink-2);font-size:var(--t-body);margin-top:8px}
+.ticket .code{font-family:var(--font-mono);font-size:13px;letter-spacing:.16em;margin-top:20px;color:var(--ink-2)}
+
+.step.flag{background:var(--lilac);font-size:18px}
+.step.flag.done{background:var(--ink);color:var(--yolk)}
+.avatar-slot.sm{width:34px;height:34px;font-size:10px}
+.chapters{border:var(--line);border-radius:var(--r-field);background:var(--paper);color:var(--ink);margin-bottom:18px}
+.chapters>summary{list-style:none;cursor:pointer;padding:16px 20px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.chapters>summary::-webkit-details-marker{display:none}
+.chapters[open]>summary{border-bottom:var(--line)}
+.chapters ol{margin:0;padding:14px 20px 18px 20px;display:flex;flex-direction:column;gap:10px;font-size:var(--t-body);color:var(--ink-2)}
+.chapters ol b{color:var(--ink)}
+@media (min-width:900px){.chapters>summary{display:none}.chapters{border:0;background:none;margin:0}.chapters ol{display:none}}
+
+/* ---------- الدرس: بلوكات ---------- */
+.lecture{max-width:820px;margin-inline:auto}
+.dialog{display:flex;gap:14px;align-items:flex-start}
+.dialog.learner{flex-direction:row}
+.dialog .ch{flex:0 0 auto;display:block}
+.dialog .ch svg{width:100%;height:100%}
+.bubble{border:var(--line);border-radius:18px;padding:16px 18px;font-size:var(--t-body);line-height:1.6;max-width:min(100%,560px)}
+.b-teacher{background:#EAF1FF;color:var(--ink)}
+.b-learner{background:#F0F0F0;color:var(--ink)}
+.goals .fine{color:var(--ink-2)}
+.exercise{padding:22px}
+.exbar{display:flex;align-items:center;gap:12px;background:#D3E1FD;border:var(--line);border-radius:12px;padding:10px 14px}
+.exbadge{width:32px;height:32px;border-radius:8px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:800}
+.exlabel{font-weight:800}
+.instr{margin:14px 0 0;padding-inline-start:22px;color:var(--ink-2);font-size:var(--t-body);line-height:1.9}
+.hints{margin-top:14px;border:2px dashed rgb(var(--ink) / .35);border-radius:12px;padding:10px 14px}
+.hints>summary{cursor:pointer;font-weight:800;font-size:14px}
+.example{background:#150933;color:#EDE6FF;font-family:var(--font-mono);font-size:13px;padding:12px;border-radius:10px;margin:10px 0 0;overflow:auto;direction:ltr;text-align:left}
+.editorwrap{display:flex;margin-top:14px;border:var(--line);border-radius:var(--r-field);overflow:hidden;background:#150933}
+.gutter{margin:0;padding:16px 10px;background:#0E0626;color:#6E5BAA;font-family:var(--font-mono);font-size:14px;line-height:1.7;text-align:right;user-select:none}
+.editorwrap .editor{border:0;border-radius:0;min-height:150px}
+.beforeafter{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:12px}
+.checkrow{display:flex;gap:12px;align-items:center;border:var(--line);border-radius:12px;padding:14px 16px;font-weight:700;cursor:pointer}
+.checkrow input{width:22px;height:22px;accent-color:var(--violet)}
+@media (max-width:640px){.beforeafter{grid-template-columns:1fr}.bubble{padding:14px}}
