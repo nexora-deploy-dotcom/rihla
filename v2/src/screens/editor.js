@@ -1,9 +1,9 @@
 // محرر الدروس — تعديل العنوان والدقايق وبلوكات الدرس من غير كود.
 // الحفظ بيستخدم PATCH /api/lessons/:id (متاح للأدوار الإدارية بس).
-import { chip, ar, mix } from '../ui/primitives.js?v=15';
-import { character } from '../ui/characters.js?v=15';
-import { session } from '../api.js?v=15';
-import { contentApi } from '../api.js?v=15';
+import { chip, ar, mix } from '../ui/primitives.js?v=16';
+import { character } from '../ui/characters.js?v=16';
+import { session } from '../api.js?v=16';
+import { contentApi } from '../api.js?v=16';
 
 const TYPES = [
   ['dialogue', 'حوار'],
@@ -97,17 +97,15 @@ function blockFields(b, bi) {
 
 function blockCard(b, bi) {
   return `<section class="card" style="margin-top:16px" data-block="${bi}">
-    <div class="between" style="gap:10px;flex-wrap:wrap">
-      <div class="row" style="gap:8px;align-items:center">
-        <span class="chip">${ar(bi + 1)}</span>
-        ${sel(bi, 'type', b.type, TYPES, '')}
-      </div>
-      <div class="row" style="gap:6px">
-        <button class="btn btn-ghost" data-act="up" data-bi="${bi}" style="padding:8px 12px" ${bi === 0 ? 'disabled' : ''}>↑</button>
-        <button class="btn btn-ghost" data-act="down" data-bi="${bi}" style="padding:8px 12px" ${bi === draft.blocks.length - 1 ? 'disabled' : ''}>↓</button>
-        <button class="btn btn-ghost" data-act="del" data-bi="${bi}" style="padding:8px 12px;color:var(--bad)">حذف</button>
+    <div class="between" style="gap:8px;align-items:center;flex-wrap:nowrap">
+      <div class="fine">بلوك ${ar(bi + 1)}</div>
+      <div class="row" style="gap:6px;flex-wrap:nowrap">
+        <button class="btn btn-ghost" data-act="up" data-bi="${bi}" style="padding:6px 12px;height:36px" ${bi === 0 ? 'disabled' : ''} aria-label="طلّع">↑</button>
+        <button class="btn btn-ghost" data-act="down" data-bi="${bi}" style="padding:6px 12px;height:36px" ${bi === draft.blocks.length - 1 ? 'disabled' : ''} aria-label="نزّل">↓</button>
+        <button class="btn btn-ghost" data-act="del" data-bi="${bi}" style="padding:6px 12px;height:36px;color:var(--bad)">حذف</button>
       </div>
     </div>
+    ${sel(bi, 'type', b.type, TYPES, 'النوع')}
     ${blockFields(b, bi)}
   </section>`;
 }
