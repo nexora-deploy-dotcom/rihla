@@ -284,7 +284,8 @@ body{padding-bottom:84px}
 /* ---------- الترحيب: نص + رسمة كود ---------- */
 .hero-grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:center}
 @media (min-width:820px){.hero-grid{grid-template-columns:1.05fr .95fr;gap:40px}}
-.hero-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:200px}
+.hero-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:190px}
+@media (max-width:819px){.hero-art{min-height:170px;margin-top:-4px}}
 .code-card{
   background:var(--ink);color:#EDE6FF;border-radius:18px;padding:18px 20px 20px;
   width:min(320px,100%);box-shadow:0 12px 30px rgba(27,21,51,.18);
@@ -352,7 +353,7 @@ h1,h2,h3,.hero-type,.path-title{font-weight:800;letter-spacing:-.01em}
 
 /* كلمة الخلفية العملاقة: بعيدة عن العنوان وشفافية أقل */
 .ghost-word{opacity:.55;top:auto;bottom:-6%;inset-inline-start:auto;inset-inline-end:2%;font-size:clamp(90px,22vw,220px)}
-@media (max-width:819px){.ghost-word{opacity:.35;top:-4%;bottom:auto;inset-inline-end:-6%}}
+@media (max-width:819px){.ghost-word{display:none}}
 
 
 .card{
@@ -472,6 +473,6 @@ h1,h2,h3,.hero-type,.path-title{font-weight:800;letter-spacing:-.01em}
 </nav></div>
 <script>if(location.hash&&location.hash!=='#/welcome'&&location.hash!=='#'){document.getElementById('app').innerHTML='';}</script>
 
-<script type="module" src="./src/main.js?v=59"></script>
+<script type="module" src="./src/main.js?v=60"></script>
 </body>
 </html>
