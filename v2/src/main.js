@@ -26,6 +26,7 @@ async function render() {
   const app = document.getElementById('app');
   const { name, params } = parse();
   const mod = routes[name];
+  if (mod.load) await mod.load(params);
   app.innerHTML = topbar() + mod.render(params) + nav(name);
   if (mod.mount) await mod.mount(app, params);
   drawTickets(app);
