@@ -1,7 +1,7 @@
-import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=21';
-import { character } from '../ui/characters.js?v=21';
-import { state, completeLesson, signedIn } from '../state.js?v=21';
-import { contentApi, aiApi } from '../api.js?v=21';
+import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=23';
+import { character } from '../ui/characters.js?v=23';
+import { state, completeLesson, signedIn } from '../state.js?v=23';
+import { contentApi, aiApi } from '../api.js?v=23';
 
 const blocks = (l) => Array.isArray(l?.body?.blocks) ? l.body.blocks
   : (Array.isArray(l?.body?.steps) ? l.body.steps : []);
@@ -93,9 +93,9 @@ const aiPanel = () => `<section class="card" id="aiPanel" style="margin-top:18px
     ${aiMsgs.length ? aiMsgs.map(aiBubble).join('') : '<p class="fine">مفيش أسئلة لسه.</p>'}
   </div>
   ${signedIn()
-    ? `<div class="row" style="gap:10px;margin-top:14px;flex-wrap:nowrap">
-         <input id="aiQ" class="input" placeholder="اكتب سؤالك…" style="flex:1;padding:14px;border:var(--line);border-radius:12px;background:var(--paper);font:inherit;color:var(--ink)" />
-         <button class="btn btn-yolk" id="aiSend" style="height:56px">اسأل</button>
+    ? `<div style="display:flex;gap:10px;margin-top:14px;align-items:stretch;width:100%">
+         <input id="aiQ" class="input" placeholder="اكتب سؤالك…" style="flex:1 1 auto;min-width:0;width:100%;padding:14px;border:var(--line);border-radius:12px;background:var(--paper);font:inherit;color:var(--ink)" />
+         <button class="btn btn-yolk" id="aiSend" style="height:56px;flex:0 0 auto;padding-inline:20px">اسأل</button>
        </div>
        <p class="fine" id="aiState" style="margin-top:10px"></p>`
     : `<div style="margin-top:14px"><a class="btn btn-primary" href="#/auth" style="width:100%">سجّل دخول عشان تسأل رفيق</a></div>`}
@@ -174,7 +174,8 @@ function bind(root) {
     }
     const ask = async () => {
       const text = (q.value || '').trim();
-      if (!text || aiBusy) return;
+      if (aiBusy) return;
+      if (!text) { note.textContent = 'اكتب سؤالك الأول.'; q.focus(); return; }
       aiBusy = true;
       q.value = '';
       aiMsgs.push({ role: 'user', content: text });
