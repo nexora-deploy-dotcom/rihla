@@ -4,44 +4,47 @@
    ========================================================= */
 :root{
   /* palette */
-  --violet:#6C3CE0;      /* اللون الأساسي: أزرار، روابط، تمييز */
-  --violet-hi:#EDE8FB;   /* تنت خفيف جدًا للكلمة الخلفية */
-  --violet-lo:#5A2FC4;
-  --paper:#FFFFFF;       /* أسطح الكروت */
-  --bg:#F6F5FB;          /* خلفية الصفحة الهادية */
-  --ink:#1B1533;         /* النص الأساسي */
-  --ink-2:#6E6885;       /* نص ثانوي */
+  --violet:#7438FF;      /* الأساسي */
+  --violet-hi:#8A58FF;   /* فاتح */
+  --violet-lo:#5A1FE0;   /* غامق */
+  --paper:#FFFAF0;       /* ورق دافي */
+  --bg:#F2EBFF;          /* خلفية الصفحة */
+  --ink:#1D0A4D;         /* كحلي غامق: نص وحدود */
+  --ink-2:#4B3A7A;       /* نص ثانوي */
   --yolk:#FFC400;
-  --lilac:#F0ECFB;
-  --teal:#14B8A6;
-  --bad:#D63A5B;
+  --lilac:#E3D8FF;
+  --teal:#0F9D8C;
+  --bad:#B3123C;
 
   /* خطوط رفيعة وظل واحد خفيف — زي كيريو */
-  --line:1px solid #E7E4F2;
-  --shadow-ink:0 1px 2px rgba(27,21,51,.06);
-  --shadow-yolk:0 1px 2px rgba(27,21,51,.06);
-  --shadow-card:0 1px 2px rgba(27,21,51,.05);
+  --line:2px solid rgba(29,10,77,.28);
+  --line-strong:3px solid #1D0A4D;
+  --shadow-ink:0 4px 0 #1D0A4D;
+  --shadow-yolk:0 4px 0 #1D0A4D;
+  --shadow-card:0 5px 0 rgba(29,10,77,.22),0 10px 24px rgba(29,10,77,.10);
+  --shadow-btn:0 4px 0 #1D0A4D;
+  --shadow-btn:0 5px 0 rgba(27,21,51,.18),0 10px 20px rgba(27,21,51,.20);
 
   /* radii */
-  --r-card:18px;
+  --r-card:16px;
   --r-field:12px;
   --r-ghost:10px;
 
   /* type — عربي بوزن ثقيل، لاتيني Archivo بمحور عرض */
-  --font-ar:'IBM Plex Sans Arabic','Cairo','Almarai',system-ui,sans-serif;
+  --font-ar:'Cairo','IBM Plex Sans Arabic','Almarai',system-ui,sans-serif;
   --font-latin:'IBM Plex Sans','IBM Plex Sans Arabic',ui-sans-serif,system-ui,sans-serif;
   --latin-scale:.95;   /* اللاتيني أضخم بصريًا من العربي على نفس الحجم */
   --font-mono:'JetBrains Mono',ui-monospace,monospace;
 
   /* type scale — ديسكتوب */
-  --t-hero:64px;    --lh-hero:1.06; --w-hero:800; --ls-hero:-.02em;  --wd-hero:112%;
-  --t-h:30px;       --lh-h:1.2;   --w-h:800;   --ls-h:-.01em;     --wd-h:106%;
+  --t-hero:64px;    --lh-hero:1.06; --w-hero:900; --ls-hero:-.02em;  --wd-hero:112%;
+  --t-h:30px;       --lh-h:1.2;   --w-h:900;   --ls-h:-.01em;     --wd-h:106%;
   --t-body:16.5px;  --lh-body:1.7;  --w-body:400;
   --t-input:16px;   --w-input:400;
-  --t-btn:17px;     --w-btn:700;    --wd-btn:100%;
+  --t-btn:17px;     --w-btn:800;    --wd-btn:100%;
   --t-cta:19px;
-  --t-label:14.5px; --lh-label:20px; --w-label:700;
-  --t-fine:12px;    --w-fine:700;   --ls-fine:.08em;
+  --t-label:14.5px; --lh-label:20px; --w-label:800;
+  --t-fine:12px;    --w-fine:800;   --ls-fine:.08em;
 
   /* geometry */
   --h-field:52px;
