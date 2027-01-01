@@ -1,5 +1,5 @@
-import { state } from '../state.js?v=38';
-import { chip, ar, lessonsLabel } from '../ui/primitives.js?v=38';
+import { state, loadContent } from '../state.js?v=40';
+import { chip, ar, lessonsLabel } from '../ui/primitives.js?v=40';
 // أيقونة المسار: مربع ملوّن بلون المسار + الحروف الأولى — بدل كارت نص بس
 const ICON = { python: 'Py', javascript: 'JS', html: '<>', css: '#', cpp: 'C++' };
 const iconTile = (id, tint) => `<span style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
@@ -26,4 +26,15 @@ export const render = () => `
     }).join('')}
   </div>
 </section></main>`;
-export const mount = () => {};
+// لو المحتوى مش جاهز وقت الرسم: نحمّله ونعيد رسم الشاشة نفسها
+export const mount = () => {
+  if ((state.paths || []).length) return;
+  loadContent().then(() => {
+    const app = document.getElementById('app');
+    const main = app && app.querySelector('main');
+    if (!main) return;
+    const holder = document.createElement('div');
+    holder.innerHTML = render();
+    main.replaceWith(holder.querySelector('main'));
+  }).catch(() => {});
+};
