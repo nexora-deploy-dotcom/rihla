@@ -169,3 +169,14 @@ body{padding-bottom:84px}
 .checkrow{display:flex;gap:12px;align-items:center;border:var(--line);border-radius:12px;padding:14px 16px;font-weight:700;cursor:pointer}
 .checkrow input{width:22px;height:22px;accent-color:var(--violet)}
 @media (max-width:640px){.beforeafter{grid-template-columns:1fr}.bubble{padding:14px}}
+
+/* ---------- بلوكات إضافية ---------- */
+.instr{list-style-type:arabic-indic;padding-inline-start:26px}
+.instr li{padding-inline-start:4px}
+.subhead{font-size:var(--t-h);line-height:var(--lh-h);font-weight:var(--w-h);margin-top:8px}
+.editorwrap.ro .ro-code{margin:0;padding:16px;background:#150933;color:#EDE6FF;font-family:var(--font-mono);font-size:14px;line-height:1.7;overflow:auto;min-height:auto}
+.iqchoice{display:flex;gap:12px;align-items:center;border:var(--line);border-radius:12px;padding:14px 16px;font-weight:700;cursor:pointer;background:var(--paper);color:var(--ink)}
+.iqchoice input{width:22px;height:22px;accent-color:var(--violet)}
+.iqchoice.picked{background:var(--yolk)}
+.preview{width:100%;min-height:220px;border:0;border-radius:10px;background:#fff}
+@media (max-width:640px){.greet,.section-type{overflow-wrap:anywhere}}
