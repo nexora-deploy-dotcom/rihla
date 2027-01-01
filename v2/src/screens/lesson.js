@@ -16,20 +16,20 @@ const bubble = (b) => {
 
 const goals = (b) => `<section class="card goals">
   <div class="fine">${b.title || 'ما ستتعلمه في هذا الدرس'}</div>
-  <ul class="list" style="margin-top:14px">${(b.points || []).map(p => `<li><b>•</b><span>${p}</span></li>`).join('')}</ul>
+  <ul class="list" style="margin-top:14px">${(b.items || b.points || []).map(p => `<li><b>•</b><span>${p}</span></li>`).join('')}</ul>
 </section>`;
 
 const clean = (t) => String(t).replace(/^\s*[\(\[]?\s*[٠-٩0-9]{1,2}\s*[\)\]]\s*/, '');
 
 const exercise = (b, i) => `<section class="card exercise" data-ex="${i}">
   <div class="exbar"><span class="exbadge">${ar(b.badge || i + 1)}</span><span class="exlabel">${b.title || 'هيا نجرّب!'}</span></div>
-  <p class="sub" style="margin-top:14px;font-weight:700;color:var(--ink)">${b.task || 'جرّب كتابة الكود!'}</p>
-  ${(b.instructions || []).length ? `<ol class="instr">${b.instructions.map(x => `<li>${clean(x)}</li>`).join('')}</ol>` : ''}
+  <p class="sub" style="margin-top:14px;font-weight:700;color:var(--ink)">${b.task || b.instruction || 'جرّب كتابة الكود!'}</p>
+  ${(b.instructions || []).length ? `<ol class="instr" style="list-style-type:arabic-indic">${b.instructions.map(x => `<li>${clean(x)}</li>`).join('')}</ol>` : ''}
   ${(b.hints || []).length ? `<details class="hints"><summary>تلميحات</summary><ul class="list">${b.hints.map(h => `<li><b>•</b><span>${h}</span></li>`).join('')}</ul></details>` : ''}
-  ${b.example ? `<details class="hints"><summary>مثال</summary><pre class="example">${b.example.replace(/</g, '&lt;')}</pre></details>` : ''}
+  ${(b.sample || b.example) ? `<details class="hints"><summary>${(b.sample && b.sample.label) || 'مثال'}</summary><pre class="example">${String((b.sample && b.sample.code) || b.example).replace(/</g, '&lt;')}</pre></details>` : ''}
   <div class="editorwrap">
-    <pre class="gutter" aria-hidden="true">${(b.start || '').split('\n').map((_, n) => n + 1).join('\n')}</pre>
-    <textarea class="editor" spellcheck="false" data-lang="${b.lang || 'python'}">${(b.start || '').replace(/</g, '&lt;')}</textarea>
+    <pre class="gutter" aria-hidden="true">${(b.starter_code || b.start || '').split('\n').map((_, n) => n + 1).join('\n')}</pre>
+    <textarea class="editor" spellcheck="false" data-lang="${b.lang || 'python'}">${(b.starter_code || b.start || '').replace(/</g, '&lt;')}</textarea>
   </div>
   <div class="row" style="gap:12px;margin-top:14px;flex-wrap:wrap">
     <button class="btn btn-yolk run" style="height:56px">تشغيل الكود</button>
