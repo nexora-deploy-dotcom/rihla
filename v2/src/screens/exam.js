@@ -1,9 +1,9 @@
 const iso = s => /[\u0600-\u06FF]/.test(String(s)) ? `<bdi>${s}</bdi>` : `<bdi dir="ltr">${s}</bdi>`;
-import { ar, chip, mix } from '../ui/primitives.js?v=13';
-import { chapterApi } from '../api.js?v=13';
-import { signedIn } from '../state.js?v=13';
-import { character } from '../ui/characters.js?v=13';
-import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js?v=13';
+import { ar, chip, mix } from '../ui/primitives.js?v=14';
+import { chapterApi } from '../api.js?v=14';
+import { signedIn } from '../state.js?v=14';
+import { character } from '../ui/characters.js?v=14';
+import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js?v=14';
 
 // ٨ أسئلة: تبديل ثابت choice / description — ٤ اختياري + ٤ كود
 const QS = [
@@ -54,6 +54,47 @@ let lessonId = 'js-variables';   // بيتغيّر من المسار #/exam/<les
 let best = null;                  // أفضل نتيجة محفوظة في Neon
 let saveState = null;             // null | 'saving' | 'saved' | 'failed'
 
+// ---- حفظ محلي (شبكة أمان) + ترحيل مرة واحدة لـNeon لما الاتصال يشتغل ----
+const LS_KEY = 'rihla.chapters';
+const readLocal = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { return {}; } };
+const writeLocal = (all) => { try { localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch {} };
+const localRecord = (id) => readLocal()[id] || null;
+
+// دمج نتيجة جديدة: أفضل نتيجة، الماسات بتبدّل بس لو النتيجة أحسن، المحاولات بتزيد
+function mergeRecord(prev, { score, total, diamonds }) {
+  if (!prev) return { best_score: score, total, diamonds, attempts: 1, synced: false };
+  const better = score > prev.best_score;
+  return {
+    best_score: Math.max(prev.best_score, score),
+    total,
+    diamonds: better ? diamonds : prev.diamonds,
+    attempts: (prev.attempts || 0) + 1,
+    synced: false
+  };
+}
+
+function saveLocal(id, result) {
+  const all = readLocal();
+  all[id] = mergeRecord(all[id], result);
+  writeLocal(all);
+  return all[id];
+}
+
+// ترحيل أي نتيجة محلية مش مترحّلة — مرة واحدة، وبعدها بتتعلّم synced
+async function migrateLocal(id) {
+  const rec = localRecord(id);
+  if (!rec || rec.synced) return null;
+  try {
+    const r = await chapterApi.save(id, { score: rec.best_score, total: rec.total, diamonds: rec.diamonds });
+    const all = readLocal();
+    all[id] = { ...(r.chapter || rec), synced: true };
+    writeLocal(all);
+    return all[id];
+  } catch {
+    return null;
+  }
+}
+
 const shell = (inner) => `<main class="wrap"><section class="section lecture">${inner}</section></main>`;
 
 export const render = (params) => {
@@ -99,7 +140,7 @@ export const render = (params) => {
         <div class="fine" style="margin-top:10px">${label}</div>
         <h1 class="section-type" style="margin-top:8px">${ar(correct)} من ${ar(total)}</h1>
         <p class="sub">${pass ? 'عدّيت الفصل — تقدر تكمّل للفصل اللي بعده.' : `محتاج ${ar(7)} من ${ar(8)}. جرّب تاني، أفضل نتيجة بس هي اللي بتتحفظ.`}</p>
-        ${saveState === 'failed' ? `<p class="fine" style="color:var(--bad);margin-top:10px">مش قادر أحفظ نتيجتك دلوقتي — النتيجة ظاهرة بس مش محفوظة.</p>` : saveState === 'saved' ? `<p class="fine" style="margin-top:10px;color:var(--ink-2)">النتيجة اتسجلت في حسابك.</p>` : ''}
+        ${saveState === 'failed' ? `<p class="fine" style="color:var(--bad);margin-top:10px">النتيجة محفوظة على الجهاز — هتترحّل لحسابك أول ما الاتصال يرجع.</p>` : saveState === 'saved' ? `<p class="fine" style="margin-top:10px;color:var(--ink-2)">النتيجة اتسجلت في حسابك.</p>` : saveState === 'local' ? `<p class="fine" style="margin-top:10px;color:var(--ink-2)">النتيجة محفوظة على الجهاز. سجّل دخول عشان تتحفظ في حسابك.</p>` : ''}
         <div class="row" style="justify-content:center;gap:6px;margin-top:14px">
           ${Array.from({ length: 5 }, (_, k) => `<span style="font-size:26px;opacity:${k < d ? 1 : .25}">◆</span>`).join('')}
         </div>
@@ -148,11 +189,20 @@ export const render = (params) => {
 
 export const mount = (root) => {
   if (mode === 'intro') {
-    if (signedIn() && !best) {
-      chapterApi.list().then(r => {
-        const rec = (r.chapters || []).find(c => c.lesson_id === lessonId);
-        if (rec) { best = rec; rerender(root); }
-      }).catch(() => {});
+    if (!best) {
+      const loc = localRecord(lessonId);
+      if (loc) best = loc;
+      if (signedIn()) {
+        migrateLocal(lessonId)
+          .then(mig => { if (mig) { best = mig; rerender(root); } })
+          .catch(() => {});
+        chapterApi.list().then(r => {
+          const rec = (r.chapters || []).find(c => c.lesson_id === lessonId);
+          const loc2 = localRecord(lessonId);
+          const pick = rec && (!loc2 || rec.best_score >= loc2.best_score) ? { ...rec, synced: true } : loc2;
+          if (pick) { best = pick; rerender(root); }
+        }).catch(() => {});
+      }
     }
     root.querySelector('#start').onclick = () => { mode = 'quiz'; i = 0; answers = {}; results = null; startedAt = Date.now(); rerender(root); };
     return;
@@ -193,13 +243,21 @@ export const mount = (root) => {
     mode = 'result';
     const correctNow = results.filter(r => r.correct).length;
     const dia = diamondsFor(correctNow, QS.length);
+    best = saveLocal(lessonId, { score: correctNow, total: QS.length, diamonds: dia });
     if (signedIn()) {
       saveState = 'saving';
       chapterApi.save(lessonId, { score: correctNow, total: QS.length, diamonds: dia })
-        .then(rec => { best = rec.chapter || best; saveState = 'saved'; rerender(root); })
+        .then(rec => {
+          const all = readLocal();
+          all[lessonId] = { ...(rec.chapter || all[lessonId]), synced: true };
+          writeLocal(all);
+          best = all[lessonId];
+          saveState = 'saved';
+          rerender(root);
+        })
         .catch(() => { saveState = 'failed'; rerender(root); });
     } else {
-      saveState = null;
+      saveState = 'local';
     }
     rerender(root);
   };
