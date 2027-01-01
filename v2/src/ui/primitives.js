@@ -117,7 +117,7 @@ export const ticket = ({ head = 'الدرس', title = '', meta = '', code = '' }
 export function mix(s) {
   let t = String(s == null ? '' : s);
   // كلمة/دالة لاتينية: const, console.log, range(5)
-  t = t.replace(/[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^)]*\))?/g, m => `<bdi dir="ltr">${m}</bdi>`);
+  t = t.replace(/[A-Za-z][A-Za-z0-9_]*(?:[-._][A-Za-z0-9_]+)*(?:\([^)]*\))?/g, m => `<bdi dir="ltr">${m}</bdi>`);
   // سلسلة أرقام لاتينية زي "0 1 2 3 4" — من غير عزل بتتقلب في RTL
   t = t.replace(/(?<![\w\u0600-\u06FF>])(\d+(?:[ .,:\/+*()\-]\d+)+)(?![\w\u0600-\u06FF<])/g, m => `<bdi dir="ltr">${m}</bdi>`);
   return t;
