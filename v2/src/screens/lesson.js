@@ -1,6 +1,6 @@
 import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=48';
 import { character } from '../ui/characters.js';
-import { state, completeLesson, signedIn } from '../state.js';
+import { state, completeLesson, signedIn, addMinutes } from '../state.js';
 import { contentApi, aiApi } from '../api.js';
 
 const blocks = (l) => Array.isArray(l?.body?.blocks) ? l.body.blocks
@@ -18,6 +18,18 @@ const goals = (b) => `<section class="card goals">
   <div class="fine">${b.title || 'ما ستتعلمه في هذا الدرس'}</div>
   <ul class="list" style="margin-top:14px">${(b.items || b.points || []).map(p => `<li><b>•</b><span>${mix(p)}</span></li>`).join('')}</ul>
 </section>`;
+
+// وقت فعلي على الدرس — بيتحسب في «هدف النهاردة» و«نشاط الأسبوع»
+let lessonStart = Date.now();
+let credited = false;
+const creditOnLeave = () => {
+  if (credited || !signedIn() || !state.lesson) return;
+  const mins = Math.round((Date.now() - lessonStart) / 60000);
+  if (mins < 1) return;
+  credited = true;
+  addMinutes(mins).catch(() => {});
+};
+window.addEventListener('hashchange', creditOnLeave);
 
 const clean = (t) => String(t).replace(/^\s*[\(\[]?\s*[٠-٩0-9]{1,2}\s*[\)\]]\s*/, '');
 
@@ -168,7 +180,7 @@ export const load = async (params) => {
   }
 };
 
-export const mount = (root) => bind(root);
+export const mount = (root) => { lessonStart = Date.now(); credited = false; return bind(root); };
 
 
 function bind(root) {
@@ -276,7 +288,11 @@ function bind(root) {
     boxes.forEach(b => b.onchange = sync);
     sync();
     btn.onclick = async () => {
-      if (signedIn() && state.lesson) { try { await completeLesson(state.lesson.id, { step: blocks(state.lesson).length, score: 100 }); } catch {} }
+      if (signedIn() && state.lesson) {
+        try { await completeLesson(state.lesson.id, { step: blocks(state.lesson).length, score: 100 }); } catch {}
+        try { await addMinutes(Math.max(1, Math.round((Date.now() - lessonStart) / 60000))); } catch {}
+        credited = true;
+      }
       location.hash = '#/exam';
     };
   }
