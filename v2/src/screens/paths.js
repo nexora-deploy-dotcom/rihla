@@ -1,5 +1,5 @@
-import { state, loadContent } from '../state.js?v=40';
-import { chip, ar, lessonsLabel } from '../ui/primitives.js?v=40';
+import { state, loadContent } from '../state.js';
+import { chip, ar, lessonsLabel } from '../ui/primitives.js';
 // أيقونة المسار: مربع ملوّن بلون المسار + الحروف الأولى — بدل كارت نص بس
 const ICON = { python: 'Py', javascript: 'JS', html: '<>', css: '#', cpp: 'C++' };
 const iconTile = (id, tint) => `<span style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
