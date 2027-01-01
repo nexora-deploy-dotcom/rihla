@@ -534,7 +534,7 @@ function viewWelcome(){
     <div class="paths">
       ${PATHS.map(p=>`<button class="path" data-go="onboarding">
         <span class="ico" style="--t:${p.tint}"><b>${p.mono}</b></span>
-        <span><h3>${p.name}</h3><span class="sub">${p.sub}</span>
+        <span><h3><bdi>${p.name}</bdi></h3><span class="sub">${p.sub}</span>
         <span class="tag">${p.lessons} دروس${p.tag?' · '+p.tag:''}</span></span>
       </button>`).join('')}
     </div>
@@ -579,7 +579,7 @@ function viewPaths(){
     ${PATHS.map(p=>`
       <button class="path" data-go="${p.id==='python'?'home':'locked'}">
         <span class="ico" style="--t:${p.tint}"><b>${p.mono}</b></span>
-        <span><h3>${p.name}</h3><span class="sub">${p.sub}</span>
+        <span><h3><bdi>${p.name}</bdi></h3><span class="sub">${p.sub}</span>
         <span class="tag">${p.lessons} دروس${p.id==='python'?' · مسارك الحالي':' · مقفول'}</span></span>
       </button>`).join('')}
   </div>
