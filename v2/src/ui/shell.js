@@ -1,4 +1,4 @@
-import { session } from '../api.js?v=15';
+import { session } from '../api.js?v=38';
 const initials = (name) => (name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('') || '؟';
 export const topbar = () => {
   const u = session.user;
