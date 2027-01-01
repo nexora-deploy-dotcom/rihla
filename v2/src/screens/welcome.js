@@ -5,7 +5,7 @@ export const render = () => `
     <div class="ghost-word" style="position:absolute;inset-inline-start:-10px;top:0">RIHLA</div>
     <div style="position:relative;max-width:24ch">
       <div class="fine">منصة عربية · تعلّم بالكود</div>
-      <h1 class="hero-type" style="margin-top:16px">اتعلّم<br/>بالعربي</h1>
+      <h1 class="hero-type" style="margin-top:22px">اتعلّم<br/>بالعربي</h1>
       <p class="body-type" style="margin-top:20px;max-width:46ch">
         مسارات واضحة، دروس بمحرر كود حقيقي، ومدرّس بيرد عليك بالعربي.
         كل شاشة بتقولك خطوتك الجاية بالظبط.
