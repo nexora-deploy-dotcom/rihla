@@ -1,4 +1,4 @@
-import { btn, ticket } from '../ui/primitives.js?v=48';
+import { btn, ticket } from '../ui/primitives.js?v=69';
 export const render = () => `
 <main class="wrap">
   <section class="section" style="position:relative;overflow:hidden">
