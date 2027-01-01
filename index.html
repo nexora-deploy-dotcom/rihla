@@ -404,7 +404,7 @@ function viewHome(){
     <section class="card pad">
       <div class="title">نشاط الأسبوع</div>
       <div class="week" id="week">
-        ${(firstRun ? S.week.map(()=>0) : S.week).map((v,i)=>`<div class="d ${i===6?'today':''}"><i data-h="${Math.max(8,Math.min(100,v*2.6))}"></i><span>${S.days[i]}</span></div>`).join('')}
+        ${(firstRun ? S.week.map(()=>0) : S.week).map((v,i)=>`<div class="d ${i===6?'today':''}"><i data-h="${v===0?0:Math.max(8,Math.min(100,v*2.6))}"></i><span>${S.days[i]}</span></div>`).join('')}
       </div>
       <div class="faint" style="font-size:12px;margin-top:10px">${(firstRun ? 0 : S.week.reduce((a,b)=>a+b,0))} دقيقة تعلّم هذا الأسبوع</div>
     </section>
@@ -412,9 +412,13 @@ function viewHome(){
     <section class="card pad">
       <div class="title">الخطوة الجاية</div>
       <ol style="margin:0;padding-inline-start:18px;font-size:13.5px;color:rgb(var(--ink-soft));line-height:2">
+        ${firstRun ? `
+        <li>افتح درس <b style="color:rgb(var(--ink))">المتغيرات</b> (٨ دقايق)</li>
+        <li>اكتب أول سطر كود في المحرر</li>
+        <li>اختبار قصير ٣ أسئلة → +٤٠ XP</li>` : `
         <li>خلص درس <b style="color:rgb(var(--ink))">الحلقات: for</b> (٧ دقايق فاضلة)</li>
         <li>حل تحدي «اجمع الأرقام الزوجية»</li>
-        <li>اختبار قصير ٣ أسئلة → +٤٠ XP</li>
+        <li>اختبار قصير ٣ أسئلة → +٤٠ XP</li>`}
       </ol>
       <button class="btn btn-primary" style="width:100%;margin-top:14px" data-go="lesson">يلا بينا ←</button>
     </section>
