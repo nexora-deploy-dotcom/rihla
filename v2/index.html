@@ -277,6 +277,22 @@ body{padding-bottom:84px}
 .choice .dot{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;border:3px solid var(--ink);border-radius:50%;background:var(--paper)}
 .choice.picked .dot{background:var(--ink);box-shadow:inset 0 0 0 3px var(--yolk)}
 
+/* ---------- الترحيب: نص + رسمة كود ---------- */
+.hero-grid{display:grid;grid-template-columns:1fr;gap:28px;align-items:center}
+@media (min-width:820px){.hero-grid{grid-template-columns:1.05fr .95fr;gap:40px}}
+.hero-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:200px}
+.code-card{
+  background:var(--ink);color:#EDE6FF;border-radius:18px;padding:18px 20px 20px;
+  width:min(320px,100%);box-shadow:0 12px 30px rgba(27,21,51,.18);
+  font-family:var(--font-mono);font-size:13.5px;line-height:1.9;direction:ltr;text-align:left;
+}
+.code-card .dots{display:flex;gap:6px;margin-bottom:12px}
+.code-card .dots i{width:8px;height:8px;border-radius:999px;background:#4A3F72;display:block}
+.code-card pre{margin:0;font:inherit;white-space:pre-wrap}
+.code-card .k{color:#B79CFF}
+.code-card .s{color:#8FE3C4}
+.hero-boy{position:absolute;inset-inline-start:-6px;bottom:-14px;width:88px;height:88px;filter:drop-shadow(0 6px 14px rgba(27,21,51,.12))}
+
 
 .card{
   background:var(--paper);color:var(--ink);
@@ -350,16 +366,26 @@ body{padding-bottom:84px}
   </div></header>
 <main class="wrap">
   <section class="section" style="position:relative;overflow:hidden">
-    <div style="position:relative;max-width:24ch">
-      <div class="fine">منصة عربية · تعلّم بالكود</div>
-      <h1 class="hero-type" style="margin-top:22px">اتعلّم<br/>بالعربي</h1>
-      <p class="body-type" style="margin-top:20px;max-width:46ch">
-        مسارات واضحة، دروس بمحرر كود حقيقي، ومدرّس بيرد عليك بالعربي.
-        كل شاشة بتقولك خطوتك الجاية بالظبط.
-      </p>
-      <div class="row" style="gap:14px;margin-top:26px;flex-wrap:wrap">
-        <a href="#/onboarding" class="btn btn-yolk">ابدأ في ٣ دقايق</a>
-        <a href="#/paths" class="btn btn-primary">شوف المسارات</a>
+    <div class="hero-grid">
+      <div style="position:relative;max-width:24ch">
+        <div class="fine">منصة عربية · تعلّم بالكود</div>
+        <h1 class="hero-type" style="margin-top:22px">اتعلّم<br/>بالعربي</h1>
+        <p class="body-type" style="margin-top:20px;max-width:46ch">
+          مسارات واضحة، دروس بمحرر كود حقيقي، ومدرّس بيرد عليك بالعربي.
+          كل شاشة بتقولك خطوتك الجاية بالظبط.
+        </p>
+        <div class="row" style="gap:14px;margin-top:26px;flex-wrap:wrap">
+          <a href="#/onboarding" class="btn btn-yolk">ابدأ في ٣ دقايق</a>
+          <a href="#/paths" class="btn btn-primary">شوف المسارات</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="code-card">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <pre dir="ltr"><span class="k">name</span> = <span class="s">"محمود"</span>
+<span class="k">print</span>(<span class="s">f"أهلًا {name}"</span>)</pre>
+        </div>
+        <img class="hero-boy" src="./assets/characters/boy.svg" alt="" width="96" height="96" />
       </div>
     </div>
   </section>
@@ -385,41 +411,46 @@ body{padding-bottom:84px}
 </nav></div>
 <script>if(location.hash&&location.hash!=='#/welcome'&&location.hash!=='#'){document.getElementById('app').innerHTML='';}</script>
 
-<link rel="modulepreload" href="./src/main.js?v=40" />
-<link rel="modulepreload" href="./src/api.js?v=40" />
-<link rel="modulepreload" href="./src/state.js?v=40" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=40" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=40" />
-<link rel="modulepreload" href="./src/main.js?v=40" />
-<link rel="modulepreload" href="./src/api.js?v=40" />
-<link rel="modulepreload" href="./src/state.js?v=40" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=40" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=40" />
-<link rel="modulepreload" href="./src/main.js?v=40" />
-<link rel="modulepreload" href="./src/api.js?v=40" />
-<link rel="modulepreload" href="./src/state.js?v=40" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=40" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=40" />
-<link rel="modulepreload" href="./src/main.js?v=40" />
-<link rel="modulepreload" href="./src/api.js?v=40" />
-<link rel="modulepreload" href="./src/state.js?v=40" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=40" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=40" />
-<link rel="modulepreload" href="./src/main.js?v=40" />
-<link rel="modulepreload" href="./src/api.js?v=40" />
-<link rel="modulepreload" href="./src/state.js?v=40" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=40" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=40" />
-<link rel="modulepreload" href="./src/main.js?v=40" />
-<link rel="modulepreload" href="./src/api.js?v=40" />
-<link rel="modulepreload" href="./src/state.js?v=40" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=40" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=40" />
-<link rel="modulepreload" href="./src/main.js?v=40" />
-<link rel="modulepreload" href="./src/api.js?v=40" />
-<link rel="modulepreload" href="./src/state.js?v=40" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=40" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=40" />
-<script type="module" src="./src/main.js?v=40"></script>
+<link rel="modulepreload" href="./src/main.js?v=41" />
+<link rel="modulepreload" href="./src/api.js?v=41" />
+<link rel="modulepreload" href="./src/state.js?v=41" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=41" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=41" />
+<link rel="modulepreload" href="./src/main.js?v=41" />
+<link rel="modulepreload" href="./src/api.js?v=41" />
+<link rel="modulepreload" href="./src/state.js?v=41" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=41" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=41" />
+<link rel="modulepreload" href="./src/main.js?v=41" />
+<link rel="modulepreload" href="./src/api.js?v=41" />
+<link rel="modulepreload" href="./src/state.js?v=41" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=41" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=41" />
+<link rel="modulepreload" href="./src/main.js?v=41" />
+<link rel="modulepreload" href="./src/api.js?v=41" />
+<link rel="modulepreload" href="./src/state.js?v=41" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=41" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=41" />
+<link rel="modulepreload" href="./src/main.js?v=41" />
+<link rel="modulepreload" href="./src/api.js?v=41" />
+<link rel="modulepreload" href="./src/state.js?v=41" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=41" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=41" />
+<link rel="modulepreload" href="./src/main.js?v=41" />
+<link rel="modulepreload" href="./src/api.js?v=41" />
+<link rel="modulepreload" href="./src/state.js?v=41" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=41" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=41" />
+<link rel="modulepreload" href="./src/main.js?v=41" />
+<link rel="modulepreload" href="./src/api.js?v=41" />
+<link rel="modulepreload" href="./src/state.js?v=41" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=41" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=41" />
+<link rel="modulepreload" href="./src/main.js?v=41" />
+<link rel="modulepreload" href="./src/api.js?v=41" />
+<link rel="modulepreload" href="./src/state.js?v=41" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=41" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=41" />
+<script type="module" src="./src/main.js?v=41"></script>
 </body>
 </html>
