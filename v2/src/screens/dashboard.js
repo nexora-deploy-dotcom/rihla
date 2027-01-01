@@ -31,12 +31,10 @@ export const render = () => {
   const max = Math.max(30, ...w.map(d => d.min));
 
   return `<main class="wrap"><section class="section">
-    <div class="between" style="align-items:flex-start;gap:16px">
-      <div>
-        <div class="fine">${user ? 'حسابك' : 'زائر'}</div>
-        <h1 class="section-type" style="margin-top:8px">${user && user.name ? `أهلًا يا ${user.name}` : 'أهلًا بيك'}</h1>
-      </div>
-      <div class="row" style="gap:10px;flex-wrap:wrap">
+    <div>
+      <div class="fine">${user ? 'حسابك' : 'زائر'}</div>
+      <h1 class="section-type" style="margin-top:8px">${user && user.name ? `أهلًا يا ${user.name}` : 'أهلًا بيك'}</h1>
+      <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:14px">
         ${chip(`${ar(totals.xp)} XP`, 'yolk')}
         ${chip(totals.lessons_done ? `${lessonsLabel(totals.lessons_done)} مكتمل` : 'لسه ما بدأتش')}
       </div>
