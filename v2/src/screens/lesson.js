@@ -133,18 +133,18 @@ export const render = () => {
   return `<main class="wrap"><section class="section lecture">
     <div class="between"><div class="fine">${l.title}</div><div class="row" style="gap:10px">${chip(minutesLabel(l.minutes))}</div></div>
     <div class="stack" style="gap:18px;margin-top:20px">
-      ${bs.map((b, i) => {
+      ${(() => { let exN = 0; return bs.map((b, i) => {
         const t = b.type || b.kind;
         return t === 'objectives' || t === 'goals' ? goals(b)
           : t === 'dialogue' ? bubble(b)
-          : t === 'exercise' ? exercise(b, i)
+          : t === 'exercise' ? exercise(b, exN++)
           : t === 'subheading' ? subheading(b)
           : t === 'code_example' ? codeExample(b)
           : t === 'inline_question' ? inlineQuestion(b, i)
           : t === 'figure' || t === 'image' ? imageBlock(b)
           : t === 'checklist' ? checklist(b)
           : '';
-      }).join('')}
+      }).join(''); })()}
     </div>
     ${aiPanel()}
     <div class="row" style="gap:12px;margin-top:24px;flex-wrap:wrap">
