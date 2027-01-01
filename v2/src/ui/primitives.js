@@ -77,90 +77,39 @@ export const field = (label, { type = 'text', placeholder = '', value = '', name
     <input type="${type}" placeholder="${placeholder}" ${value ? `value="${value}"` : ''} ${name ? `name="${name}"` : ''} />
   </label>`;
 
+export const ar = (n) => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+export const plural = (n, one, two, few, many) => {
+  if (n === 0) return many.replace('%n', ar(0));
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return few.replace('%n', ar(n));
+  return many.replace('%n', ar(n));
+};
+export const lessonsLabel = (n) => plural(n, 'درس واحد', 'درسان', '%n دروس', '%n درسًا');
+export const minutesLabel = (n) => plural(n, 'دقيقة واحدة', 'دقيقتين', '%n دقايق', '%n دقيقة');
+
 export const chip = (text, tone = '') => `<span class="chip ${tone}">${text}</span>`;
 
-export const steps = (n, active = 0, done = 0) => `
-  <div class="steps">
+export const steps = (n, active = 0, done = 0, { final = false } = {}) => `
+  <div class="steps" aria-label="خطوات الدرس">
     ${Array.from({ length: n }, (_, i) => {
       const cls = i < done ? 'done' : (i === active ? 'active' : '');
-      return `<span class="step ${cls}">${i < done ? '✓' : i + 1}</span>${i < n - 1 ? '<span class="line"></span>' : ''}`;
+      return `<span class="step ${cls}">${i < done ? '✓' : i + 1}</span><span class="line"></span>`;
     }).join('')}
+    ${final ? `<span class="step flag ${done >= n ? 'done' : ''}" title="مراجعة">⚑</span>` : ''}
   </div>`;
 
 export const bar = (pct = 0) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
 
-/* ---------- signature: تذكرة بحواف مشرشرة، مرسومة SVG بالبكسل ---------- */
-export const TICKET = { pitch: 23.4, arc: 9, radius: 20, stroke: 3 };
+/* ---------- كارت التذكرة: زوايا ناعمة + حدود ink + ظل صلب + guilloche ---------- */
+export const drawTickets = () => {};
 
-function topEdge(x0, x1, y, pitch, arc) {
-  const n = Math.max(2, Math.round((x1 - x0) / pitch));
-  const p = (x1 - x0) / n;
-  let d = '';
-  for (let i = 0; i < n; i++) {
-    const c = x0 + p * (i + 0.5);
-    d += ` L${(c - arc).toFixed(2)} ${y}`;
-    d += ` A${arc} ${arc} 0 0 0 ${(c + arc).toFixed(2)} ${y}`;
-  }
-  return d + ` L${x1} ${y}`;
-}
-
-function bottomEdge(x0, x1, y, pitch, arc) {
-  const n = Math.max(2, Math.round((x1 - x0) / pitch));
-  const p = (x1 - x0) / n;
-  let d = '';
-  for (let i = n - 1; i >= 0; i--) {
-    const c = x0 + p * (i + 0.5);
-    d += ` L${(c + arc).toFixed(2)} ${y}`;
-    d += ` A${arc} ${arc} 0 0 0 ${(c - arc).toFixed(2)} ${y}`;
-  }
-  return d + ` L${x0} ${y}`;
-}
-
-function ticketPath(w, h, pitch, arc, R) {
-  const s = TICKET.stroke / 2;
-  const L = s, Rt = w - s, T = s, B = h - s;
-  const x0 = L + R, x1 = Rt - R;
-  return [
-    `M${x0.toFixed(2)} ${T}`,
-    topEdge(x0, x1, T, pitch, arc),
-    `A${R} ${R} 0 0 1 ${Rt} ${(T + R).toFixed(2)}`,
-    `L${Rt} ${(B - R).toFixed(2)}`,
-    `A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${B}`,
-    bottomEdge(x0, x1, B, pitch, arc),
-    `A${R} ${R} 0 0 1 ${L} ${(B - R).toFixed(2)}`,
-    `L${L} ${(T + R).toFixed(2)}`,
-    `A${R} ${R} 0 0 1 ${x0.toFixed(2)} ${T}`,
-    'Z'
-  ].join(' ');
-}
-
-export function drawTickets(root = document) {
-  root.querySelectorAll('[data-ticket]').forEach(el => {
-    const box = el.getBoundingClientRect();
-    const w = Math.round(box.width), h = Math.round(box.height);
-    if (!w || !h) return;
-    const { pitch, arc, radius } = TICKET;
-    const usable = w - radius * 2;
-    const n = Math.max(3, Math.round(usable / pitch));
-    const p = usable / n;
-    const d = ticketPath(w, h, p, arc, radius);
-    const old = el.querySelector('svg.tk');
-    if (old) old.remove();
-    el.insertAdjacentHTML('afterbegin',
-      `<svg class="tk" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">
-         <path d="${d}" fill="var(--paper)" stroke="var(--ink)" stroke-width="${TICKET.stroke}" stroke-linejoin="round"/>
-       </svg>`);
-  });
-}
-
-const bars = [2, 4, 2, 6, 2, 8, 3, 2, 5, 2, 7, 2, 3, 6, 2, 4, 8, 2, 3, 5, 2, 7, 4, 2];
 export const ticket = ({ head = 'الدرس', title = '', meta = '', code = '' }) => `
-  <article class="ticket" data-ticket>
+  <article class="ticket">
     <div class="inner">
       <div class="head">${head}</div>
       <div class="title">${title}</div>
       <div class="meta">${meta}</div>
-      <div class="barcode">${bars.map(h => `<i style="width:${h}px"></i>`).join('')}</div>
-      <div class="code">${code}</div>
+      ${code ? `<div class="code">${code}</div>` : ''}
     </div>
   </article>`;
