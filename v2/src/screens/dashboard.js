@@ -1,4 +1,4 @@
-import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js?v=48';
+import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel, lessonsDoneLabel } from '../ui/primitives.js?v=48';
 import { state, todayMinutes } from '../state.js';
 import { session, contentApi } from '../api.js';
 
@@ -36,7 +36,7 @@ export const render = () => {
       <h1 class="section-type" style="margin-top:8px">${user && user.name ? `أهلًا يا ${user.name}` : 'أهلًا بيك'}</h1>
       <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:14px">
         ${chip(`${ar(totals.xp)} XP`, 'yolk')}
-        ${chip(totals.lessons_done ? `${lessonsLabel(totals.lessons_done)} مكتمل` : 'لسه ما بدأتش')}
+        ${chip(totals.lessons_done ? lessonsDoneLabel(totals.lessons_done) : 'لسه ما بدأتش')}
       </div>
     </div>
 
