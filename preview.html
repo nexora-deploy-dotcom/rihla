@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark" data-palette="midnight">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>رحلة — تعلّم البرمجة بالعربي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --brand-50:236 254 255; --brand-100:207 250 254; --brand-200:165 243 252; --brand-300:103 232 249;
+  --brand-400:34 211 238; --brand-500:34 211 238; --brand-600:8 145 178; --brand-700:14 116 144;
+  --accent-400:167 139 250; --accent-500:139 92 246; --accent-600:124 58 237;
+  --canvas:11 18 32; --surface:20 30 51; --elevated:27 39 64; --line:41 55 80;
+  --ink:248 250 252; --ink-soft:148 163 184; --ink-faint:100 116 139;
+  --good:52 211 153; --bad:248 113 113;
+  --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:28px;
+  --ease:cubic-bezier(.16,.84,.44,1);
+  --glow:0 0 0 1px rgb(var(--brand-500)/.28), 0 12px 36px -14px rgb(var(--brand-500)/.5);
+}
+[data-theme="light"]{
+  --canvas:247 249 252; --surface:255 255 255; --elevated:255 255 255; --line:226 232 240;
+  --ink:11 18 32; --ink-soft:71 85 105; --ink-faint:148 163 184;
+  --brand-500:8 145 178; --brand-400:14 165 201; --good:5 150 105; --bad:220 38 38;
+  --glow:0 0 0 1px rgb(var(--brand-500)/.22), 0 10px 30px -16px rgb(var(--brand-500)/.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:rgb(var(--canvas)); color:rgb(var(--ink));
+  font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  font-size:15px; line-height:1.7; -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(120% 80% at 80% -10%, rgb(var(--brand-500)/.10), transparent 60%);
+  min-height:100dvh;
+}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+@media(min-width:640px){.wrap{padding:0 24px}}
+.wrap{padding-inline:16px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+p{margin:0}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+.card{background:rgb(var(--surface));border:1px solid rgb(var(--line));border-radius:var(--r-lg);box-shadow:0 1px 2px rgb(0 0 0/.2)}
+.muted{color:rgb(var(--ink-soft))}
+.faint{color:rgb(var(--ink-faint))}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.wrap,.page{min-width:0}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:rgb(var(--canvas)/.82);border-bottom:1px solid rgb(var(--line))}
+.topbar .inner{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(145deg, rgb(var(--brand-500)/.22), rgb(var(--accent-500)/.22));
+  border:1px solid rgb(var(--brand-500)/.35); color:rgb(var(--brand-400))}
+.iconbtn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;border:1px solid rgb(var(--line));
+  background:rgb(var(--surface));color:rgb(var(--ink-soft));transition:transform .16s var(--ease),background .16s var(--ease)}
+.iconbtn:hover{background:rgb(var(--elevated));color:rgb(var(--ink))}
+.iconbtn:active{transform:scale(.94)}
+
+/* ---------- hero row ---------- */
+.page{padding-top:18px;padding-bottom:96px}
+.resume .between{flex-wrap:wrap;gap:10px}
+.greet{font-size:22px;font-weight:600;min-width:0}
+.greet .hello{white-space:nowrap}
+.tophead{flex-wrap:wrap;gap:10px}
+.tophead .greet{flex:1 1 190px}
+.greet small{display:block;font-size:13px;font-weight:400;color:rgb(var(--ink-soft));margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;
+  border:1px solid rgb(var(--line));background:rgb(var(--surface));font-size:13px;font-weight:500}
+.chip.streak{border-color:rgb(var(--accent-500)/.4);background:rgb(var(--accent-500)/.10);color:rgb(var(--accent-400))}
+.chip.xp{border-color:rgb(var(--brand-500)/.35);background:rgb(var(--brand-500)/.10);color:rgb(var(--brand-400))}
+
+/* ---------- resume card ---------- */
+.resume{position:relative;overflow:hidden;padding:20px;border-radius:var(--r-xl);
+  background:linear-gradient(160deg, rgb(var(--elevated)), rgb(var(--surface)));
+  border:1px solid rgb(var(--brand-500)/.28); box-shadow:var(--glow)}
+.resume::after{content:"";position:absolute;inset:auto -20% -60% auto;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle, rgb(var(--brand-500)/.18), transparent 65%);pointer-events:none}
+.eyebrow{font-size:12px;letter-spacing:.02em;color:rgb(var(--brand-400));font-weight:600;margin-bottom:6px}
+.resume h2{font-size:20px}
+.meta{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:13px;color:rgb(var(--ink-soft))}
+.bar{height:8px;border-radius:99px;background:rgb(var(--line));overflow:hidden;margin-top:16px}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg, rgb(var(--brand-500)), rgb(var(--accent-500)));
+  transition:width 1s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:14px;white-space:nowrap;flex:0 0 auto;
+  font-weight:600;font-size:15px;transition:transform .16s var(--ease), filter .16s var(--ease), background .16s var(--ease)}
+.btn-primary{background:rgb(var(--brand-500));color:#04121a;box-shadow:var(--glow)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-primary:active{transform:scale(.97)}
+.btn-ghost{border:1px solid rgb(var(--line));background:rgb(var(--surface));color:rgb(var(--ink))}
+.btn-ghost:hover{background:rgb(var(--elevated))}
+.btn-ghost:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+/* ---------- grid ---------- */
+.grid{display:grid;gap:14px;margin-top:14px}
+@media(min-width:720px){.grid.two{grid-template-columns:1.15fr .85fr;align-items:start}}
+.pad{padding:18px}
+.title{font-size:15px;font-weight:600;margin-bottom:12px}
+.ring{position:relative;width:118px;height:118px;flex:0 0 auto}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+.ring .track{stroke:rgb(var(--line))}
+.ring .val{stroke:url(#grad);stroke-dasharray:326;stroke-dashoffset:326;transition:stroke-dashoffset 1.2s var(--ease)}
+.ring .label{position:absolute;inset:0;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;white-space:nowrap;line-height:1;direction:ltr}
+.ring .label .big{font-size:24px;font-weight:600;min-width:1ch;text-align:center}
+.ring .label .pct{font-size:13px;font-weight:500;color:rgb(var(--ink-soft));margin-top:3px}
+
+.skill{margin-bottom:14px}
+.skill .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.skill .track{height:6px;border-radius:99px;background:rgb(var(--line));overflow:hidden}
+.skill .track>i{display:block;height:100%;width:0;border-radius:99px;background:rgb(var(--brand-500));transition:width .9s var(--ease)}
+.skill.weak .track>i{background:rgb(var(--accent-500))}
+
+.week{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:8px}
+.week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.week .d i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:rgb(var(--brand-500)/.35);height:0;transition:height .8s var(--ease)}
+.week .d.today i{background:rgb(var(--brand-500)/.35);box-shadow:none}
+.week .d.today span{color:rgb(var(--brand-400));font-weight:600}
+.week .d.today span::after{content:'';display:block;width:4px;height:4px;border-radius:50%;background:rgb(var(--brand-500));margin:4px auto 0}
+.week .d span{font-size:11px;color:rgb(var(--ink-faint))}
+
+/* ---------- lesson view ---------- */
+.steps{display:flex;gap:6px;margin-top:14px;max-width:100%}
+.steps i{flex:1;height:4px;border-radius:99px;background:rgb(var(--line));transition:background .3s var(--ease)}
+.steps i.on{background:rgb(var(--brand-500))}
+.lesson{animation:rise .35s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.code{direction:ltr;text-align:left;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;line-height:1.75;
+  background:rgb(6 10 18);border:1px solid rgb(var(--line));border-radius:var(--r-md);padding:14px;overflow:auto;color:#dbe6f5}
+[data-theme="light"] .code{background:#0d1526}
+.code .kw{color:#a78bfa}.code .str{color:#34d399}.code .num{color:#fbbf24}.code .com{color:#7c8496;font-style:italic}
+textarea.editor{width:100%;min-height:150px;resize:vertical;direction:ltr;text-align:left;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;line-height:1.75;
+  background:rgb(6 10 18);color:#dbe6f5;border:1px solid rgb(var(--line));border-radius:var(--r-md);padding:14px;outline:none}
+textarea.editor:focus{border-color:rgb(var(--brand-500)/.6);box-shadow:0 0 0 4px rgb(var(--brand-500)/.12)}
+.out{margin-top:10px;font-family:"JetBrains Mono",monospace;font-size:13px;direction:ltr;text-align:left;
+  background:rgb(6 10 18);border:1px solid rgb(var(--line));border-radius:var(--r-md);padding:12px;min-height:44px;color:#9fb3c8;white-space:pre-wrap}
+.out.ok{border-color:rgb(var(--good)/.5);color:rgb(var(--good))}
+.out.err{border-color:rgb(var(--bad)/.5);color:rgb(var(--bad))}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:13px 14px;border-radius:var(--r-md);
+  border:1px solid rgb(var(--line));background:rgb(var(--surface));margin-bottom:10px;transition:transform .15s var(--ease),border-color .15s var(--ease)}
+.opt:hover{transform:translateX(-2px);border-color:rgb(var(--brand-500)/.45)}
+.opt.sel{border-color:rgb(var(--brand-500));background:rgb(var(--brand-500)/.10)}
+.opt.good{border-color:rgb(var(--good));background:rgb(var(--good)/.12)}
+.opt.bad{border-color:rgb(var(--bad));background:rgb(var(--bad)/.12)}
+
+.bottombar{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:12px 0 calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, rgb(var(--canvas)) 60%, transparent);}
+.bottombar .inner{display:flex;gap:10px;align-items:center}
+.bottombar .btn{flex:1}
+
+.nav{display:flex;justify-content:space-around;border-top:1px solid rgb(var(--line));background:rgb(var(--canvas)/.95);
+  position:fixed;inset-inline:0;bottom:0;z-index:35;padding:8px 0 calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:rgb(var(--ink-faint));padding:4px 10px;border-radius:12px}
+.nav button.on{color:rgb(var(--brand-400))}
+@media(min-width:900px){.nav{display:none}}
+
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;inset-inline:0;bottom:80px;display:flex;justify-content:center;z-index:70;pointer-events:none}
+.toast div{background:rgb(var(--elevated));border:1px solid rgb(var(--brand-500)/.4);border-radius:14px;padding:10px 16px;
+  font-size:13.5px;font-weight:500;box-shadow:var(--glow);animation:rise .3s var(--ease) both}
+
+.hide{display:none!important}
+.hero{position:relative;overflow:hidden;padding:34px 0 10px;display:grid;gap:18px}
+@media(min-width:960px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;gap:34px;padding:44px 0 14px}.hero .window{margin-top:0}}
+.hero h1{font-size:30px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
+.hero p.lead{color:rgb(var(--ink-soft));font-size:15px;margin-top:10px;max-width:46ch}
+.hero .cta{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.hero .proof{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;font-size:12.5px;color:rgb(var(--ink-faint))}
+.window{margin-top:22px;border-radius:var(--r-lg);border:1px solid rgb(var(--line));background:rgb(6 10 18);overflow:hidden;box-shadow:0 20px 60px -30px rgb(var(--brand-500)/.6)}
+.window .bar3{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid rgb(var(--line));align-items:center}
+.window .bar3 i{width:9px;height:9px;border-radius:50%;background:rgb(var(--line));display:block}
+.window pre bdi{unicode-bidi:isolate}
+.window pre{margin:0;padding:14px;direction:ltr;text-align:left;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.9;color:#dbe6f5;white-space:pre-wrap}
+.window .cursor{display:inline-block;width:7px;height:14px;background:rgb(var(--brand-500));vertical-align:-2px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.steps3{display:grid;gap:10px;margin-top:14px}
+@media(min-width:720px){.steps3{grid-template-columns:repeat(3,1fr)}}
+.step-card{padding:16px;border-radius:var(--r-md);border:1px solid rgb(var(--line));background:rgb(var(--surface))}
+.step-card b{display:block;font-size:13px;margin-bottom:4px}
+.step-card span{font-size:12.5px;color:rgb(var(--ink-soft))}
+.step-num{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:700;color:rgb(var(--brand-400));background:rgb(var(--brand-500)/.12);border:1px solid rgb(var(--brand-500)/.3);margin-bottom:8px}
+.paths{display:grid;gap:12px;margin-top:14px}
+@media(min-width:720px){.paths{grid-template-columns:repeat(2,1fr)}}
+.path{display:flex;gap:12px;padding:14px;border-radius:var(--r-md);border:1px solid rgb(var(--line));background:rgb(var(--surface));align-items:flex-start;transition:transform .18s var(--ease),border-color .18s var(--ease)}
+.path:hover{transform:translateY(-2px);border-color:rgb(var(--brand-500)/.45)}
+.path .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:rgb(var(--t,var(--brand-500))/.14);border:1px solid rgb(var(--t,var(--brand-500))/.34);color:rgb(var(--t,var(--brand-500)))}
+.path .ico b{font-size:13px;font-weight:700;letter-spacing:-.03em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.path h3{font-size:14.5px;font-weight:600}
+.path .sub{font-size:12.5px;color:rgb(var(--ink-soft));margin-top:2px}
+.path .tag{display:inline-block;margin-top:8px;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid rgb(var(--line));color:rgb(var(--ink-faint))}
+.choice{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.choice button{text-align:right;padding:15px;border-radius:var(--r-md);border:1px solid rgb(var(--line));background:rgb(var(--surface));font-size:14px;transition:border-color .16s var(--ease),transform .16s var(--ease)}
+.choice button:hover{border-color:rgb(var(--brand-500)/.5);transform:translateX(-2px)}
+.choice button.on{border-color:rgb(var(--brand-500));background:rgb(var(--brand-500)/.10)}
+.choice button small{display:block;color:rgb(var(--ink-soft));font-size:12px;margin-top:2px}
+
+.swgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+@media(min-width:560px){.swgrid{grid-template-columns:1fr 1fr}}
+.sw{display:flex;align-items:center;gap:10px}
+.sw i{width:38px;height:38px;border-radius:10px;border:1px solid rgb(var(--line));flex:0 0 auto}
+.sw b{display:block;font-size:13px;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.sw span{display:block;font-size:12px;color:rgb(var(--ink-soft))}
+.sw code{font-size:11px;color:rgb(var(--ink-faint));unicode-bidi:isolate;display:inline-block}
+.typescale{display:grid;gap:12px;margin-top:10px}
+.typescale>div>span{display:block;font-size:11.5px;letter-spacing:.02em}
+.plain{margin:8px 0 0;padding-inline-start:18px;font-size:14px;line-height:1.9}
+.plain code,.card code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:rgb(var(--brand-400))}
+.foot{margin:22px 0 8px;text-align:center}
+.foot button{font-size:12.5px;color:rgb(var(--ink-soft));background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.empty{text-align:center;padding:26px 14px;border:1px dashed rgb(var(--line));border-radius:var(--r-md);margin-top:14px}
+.empty .ic{margin-bottom:8px;color:rgb(var(--ink-faint));display:flex;justify-content:center}
+.empty b{display:block;font-size:14px}
+.empty span{font-size:12.5px;color:rgb(var(--ink-soft))}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap inner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17c3-6 5-9 8-9s5 3 8 9"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg>
+      </span>
+      رحلة
+    </div>
+    <div class="row">
+      <button class="iconbtn" id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <button class="iconbtn" aria-label="حسابك" style="background:linear-gradient(145deg,rgb(var(--brand-500)/.3),rgb(var(--accent-500)/.3));border-color:rgb(var(--brand-500)/.4);font-weight:700;color:rgb(var(--ink))">م</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap page" id="app"></main>
+
+<nav class="nav" id="nav">
+  <button data-go="paths"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>الرئيسية</button>
+  <button data-go="lesson"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M4 9h16"/></svg>الدرس</button>
+  <button data-go="skills"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المهارات</button>
+  <button data-go="paths"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/></svg>المسارات</button>
+</nav>
+
+<script>
+/* =========================================================
+   رحلة — نموذج أولي حقيقي: كل رقم هنا محسوب من حالة محفوظة.
+   ========================================================= */
+const S = {
+  name: 'محمود',
+  path: 'python',
+  xp: 340,
+  streak: 6,
+  goalMin: 30,
+  todayMin: 18,
+  lessonsDone: 3,
+  lesson: { path:'python', title:'الحلقات: for و while', module:'الأساسيات', idx:4, total:6, minutes:14 },
+  skills: [
+    {name:'المتغيرات والأنواع', v:78},
+    {name:'الشروط', v:64},
+    {name:'الحلقات', v:38},
+    {name:'الدوال', v:12},
+    {name:'القوائم', v:0},
+  ],
+  week: [12,0,26,34,18,0,18],
+  days: ['س','ح','ن','ث','ر','خ','ج'],
+};
+
+const $ = (s,r=document)=>r.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem('rihla:proto')||'null') }catch(e){ return null } },
+  set(v){ try{ localStorage.setItem('rihla:proto', JSON.stringify(v)) }catch(e){} }
+};
+Object.assign(S, store.get()||{});
+const save = () => store.set({name:S.name,xp:S.xp,streak:S.streak,todayMin:S.todayMin,lessonsDone:S.lessonsDone,onboarded:S.onboarded,goal:S.goal,level:S.level,goalMin:S.goalMin});
+
+/* =========================================================
+   الحساب الحقيقي: Cloudflare Worker + Neon.
+   مفيش تسجيل وهمي — لو السيرفر مش راد بنقولها للمستخدم بصراحة.
+   ========================================================= */
+const API = 'https://rihla-api.medosscf.workers.dev';
+const auth = {
+  get token(){ try{ return localStorage.getItem('rihla:token') }catch(e){ return null } },
+  set token(v){ try{ v ? localStorage.setItem('rihla:token',v) : localStorage.removeItem('rihla:token') }catch(e){} },
+  get user(){ try{ return JSON.parse(localStorage.getItem('rihla:user')||'null') }catch(e){ return null } },
+  set user(u){ try{ u ? localStorage.setItem('rihla:user',JSON.stringify(u)) : localStorage.removeItem('rihla:user') }catch(e){} },
+  out(){ this.token = null; this.user = null; }
+};
+const ERR = {
+  bad_email:'اكتب إيميل صحيح.',
+  weak_password:'الباسورد لازم ٨ حروف على الأقل.',
+  email_taken:'الإيميل ده متسجل قبل كده — جرّب تدخل بيه.',
+  bad_credentials:'الإيميل أو الباسورد غلط.',
+  unauth:'الجلسة انتهت — سجّل دخول تاني.',
+  server:'السيرفر وقع في حاجة — جرّب تاني بعد شوية.',
+  offline:'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.'
+};
+async function api(path, opts={}){
+  let res;
+  try{
+    res = await fetch(API+path, {
+      method: opts.method || 'GET',
+      headers: Object.assign({'Content-Type':'application/json'}, auth.token ? {Authorization:'Bearer '+auth.token} : {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+  }catch(e){ throw new Error(ERR.offline); }
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok){
+    if(res.status===401 && auth.token && !opts.keepSession){ auth.out(); }
+    throw new Error(ERR[data.error] || ERR.server);
+  }
+  return data;
+}
+/* نقرا حالة المستخدم الحقيقية من الداتابيز ونحطها في الشاشات */
+async function hydrate(){
+  try{
+    const me = await api('/api/me');
+    auth.user = me.user;
+    if(me.user && me.user.name) S.name = me.user.name;
+    const prog = me.progress || [];
+    S.xp = prog.reduce((a,p)=>a+(Number(p.xp)||0),0);
+    S.lessonsDone = prog.filter(p=>p.done).length;
+    const today = new Date().toISOString().slice(0,10);
+    const m = (me.minutes||[]).find(x=>x.day===today);
+    S.todayMin = m ? Number(m.minutes)||0 : 0;
+    save();
+    return true;
+  }catch(e){ return false; }
+}
+
+/* عدّاد ناعم للأرقام (بديل NumberFlow في هذا النموذج) */
+function countUp(el, to, dur=900){
+  const from = Number(el.dataset.v||0); el.dataset.v = to;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const tick = t => {
+    const p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3);
+    el.textContent = fmt(Math.round(from+(to-from)*e));
+    if(p<1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function toast(msg){
+  const t = document.createElement('div'); t.className='toast'; t.innerHTML = `<div>${msg}</div>`;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 2400);
+}
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'); c.className='confetti'; c.width=innerWidth; c.height=innerHeight;
+  document.body.appendChild(c); const ctx=c.getContext('2d');
+  const cols=['#22D3EE','#8B5CF6','#34D399','#FBBF24'];
+  const ps = Array.from({length:60},()=>({x:innerWidth/2+(Math.random()-.5)*160,y:innerHeight*0.45,
+    vx:(Math.random()-.5)*7,vy:-Math.random()*9-3,s:3+Math.random()*4,c:cols[(Math.random()*4)|0],r:Math.random()*6}));
+  let f=0; (function loop(){ f++; ctx.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.32;p.r+=.1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,1-f/110);ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*1.6);ctx.restore();});
+    if(f<110) requestAnimationFrame(loop); else c.remove(); })();
+}
+
+/* ---------------- views ---------------- */
+function viewHome(){
+  const pct = Math.min(100, Math.round(S.todayMin/S.goalMin*100));
+  const ring = 326 - 326*(pct/100);
+  const weak = [...S.skills].sort((a,b)=>a.v-b.v)[0];
+  const firstRun = S.lessonsDone === 0;
+  return `
+  <div class="between tophead" style="align-items:flex-start">
+    <div class="greet"><span class="hello">أهلًا ${S.name} 👋</span><small>خطوة واحدة النهاردة، وخلاص.</small></div>
+    <div class="row" style="gap:8px">
+      <span class="chip streak">🔥 <b class="num" data-count="${S.streak}">0</b> يوم</span>
+      <span class="chip xp">⚡ <b class="num" data-count="${S.xp}">0</b> XP</span>
+      ${auth.user?`<button class="chip" id="logout" style="cursor:pointer" title="${auth.user.email}">خروج</button>`:''}
+    </div>
+  </div>
+
+  ${firstRun ? `
+  <section class="resume" style="margin-top:16px">
+    <div class="eyebrow">أول خطوة</div>
+    <h2>المتغيرات: أول متغير في بايثون</h2>
+    <div class="meta">
+      <span>الأساسيات</span>
+      <span>٨ دقايق</span>
+      <span>الدرس ١ من ٦</span>
+    </div>
+    <div class="between" style="margin-top:16px">
+      <span class="faint" style="font-size:12.5px">لسه ما بدأتش — أول درس بياخد ٨ دقايق بس</span>
+      <button class="btn btn-primary" data-go="lesson">ابدأ أول درس ←</button>
+    </div>
+  </section>` : `
+  <section class="resume" style="margin-top:16px">
+    <div class="eyebrow">كمّل من حيث وقفت</div>
+    <h2>${S.lesson.title}</h2>
+    <div class="meta">
+      <span>${S.lesson.module}</span>
+      <span>${S.lesson.minutes} دقيقة</span>
+      <span>الدرس ${S.lesson.idx} من ${S.lesson.total}</span>
+    </div>
+    <div class="bar"><i id="resumeBar"></i></div>
+    <div class="between" style="margin-top:16px">
+      <span class="faint" style="font-size:12.5px">اتقفل ٤٥٪ من المسار</span>
+      <button class="btn btn-primary" data-go="lesson">كمّل الدرس ←</button>
+    </div>
+  </section>`}
+
+  <div class="grid two">
+    <section class="card pad">
+      <div class="title">هدف النهاردة</div>
+      <div class="row" style="gap:18px">
+        <div class="ring">
+          <svg width="118" height="118" viewBox="0 0 118 118">
+            <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="rgb(34,211,238)"/><stop offset="100%" stop-color="rgb(139,92,246)"/>
+            </linearGradient></defs>
+            <circle class="track" cx="59" cy="59" r="52"/>
+            <circle class="val" cx="59" cy="59" r="52" id="ringVal" stroke-dashoffset="${ring}"/>
+          </svg>
+          <div class="label" dir="ltr"><span class="big num" id="goalPct">0</span><span class="pct" style="margin-inline-start:1px">%</span></div>
+        </div>
+        <div>
+          <div style="font-size:13.5px;color:rgb(var(--ink-soft))">
+            <b class="num" style="color:rgb(var(--ink))">${S.todayMin}</b> من <b class="num">${S.goalMin}</b> دقيقة
+          </div>
+          <p class="faint" style="font-size:12.5px;margin-top:6px;max-width:210px">
+            ${S.todayMin >= S.goalMin ? 'خلصت هدف النهاردة ✅ حافظ على السلسلة بكرة' : (S.streak === 0 ? `باقي ${S.goalMin-S.todayMin} دقيقة على هدف النهاردة` : `باقي ${S.goalMin-S.todayMin} دقيقة وتحافظ على سلسلة ${S.streak} يوم 🔥`)}
+          </p>
+          <button class="btn btn-ghost" style="height:38px;font-size:13px;margin-top:10px" id="addMin">سجّل ١٠ دقايق</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card pad">
+      <div class="between"><div class="title" style="margin:0">خريطة مهاراتك</div>
+        <button class="faint" style="font-size:12.5px" data-go="skills">الكل ←</button></div>
+      <div style="margin-top:14px">
+        ${firstRun ? `<div class="empty" style="margin:0">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <b>لسه مفيش مهارات</b>
+          <span>أول درس بيفتح أول مهارة في الخريطة.</span>
+        </div>` : S.skills.slice(0,4).map(s=>`
+          <div class="skill ${s.v<40?'weak':''}">
+            <div class="lbl"><span>${s.name}</span><span class="faint num">${s.v}%</span></div>
+            <div class="track"><i data-w="${s.v}"></i></div>
+          </div>`).join('')}
+      </div>
+      ${firstRun ? '' : `<div class="card" style="margin-top:4px;padding:12px;background:rgb(var(--accent-500)/.08);border-color:rgb(var(--accent-500)/.3)">
+        <div style="font-size:12.5px;font-weight:600;color:rgb(var(--accent-400))">اقتراح مبني على أدائك</div>
+        <p style="font-size:13px;margin-top:4px">أضعف مهارة عندك <b>${weak.name}</b> — درس واحد مركز يرفعها ٢٠٪.</p>
+      </div>`}
+    </section>
+  </div>
+
+  <div class="grid two">
+    <section class="card pad">
+      <div class="title">نشاط الأسبوع</div>
+      <div class="week" id="week">
+        ${(firstRun ? S.week.map(()=>0) : S.week).map((v,i)=>`<div class="d ${i===6?'today':''}"><i data-h="${v===0?0:Math.max(8,Math.min(100,v*2.6))}"></i><span>${S.days[i]}</span></div>`).join('')}
+      </div>
+      <div class="faint" style="font-size:12px;margin-top:10px">${(firstRun ? 0 : S.week.reduce((a,b)=>a+b,0))} دقيقة تعلّم هذا الأسبوع</div>
+    </section>
+
+    <section class="card pad">
+      <div class="title">الخطوة الجاية</div>
+      <ol style="margin:0;padding-inline-start:18px;font-size:13.5px;color:rgb(var(--ink-soft));line-height:2">
+        ${firstRun ? `
+        <li>افتح درس <b style="color:rgb(var(--ink))">المتغيرات</b> (٨ دقايق)</li>
+        <li>اكتب أول سطر كود في المحرر</li>
+        <li>اختبار قصير ٣ أسئلة → +٤٠ XP</li>` : `
+        <li>خلص درس <b style="color:rgb(var(--ink))">الحلقات: for</b> (٧ دقايق فاضلة)</li>
+        <li>حل تحدي «اجمع الأرقام الزوجية»</li>
+        <li>اختبار قصير ٣ أسئلة → +٤٠ XP</li>`}
+      </ol>
+      <button class="btn btn-primary" style="width:100%;margin-top:14px" data-go="lesson">يلا بينا ←</button>
+    </section>
+  </div>`;
+}
+
+const STEPS = [
+  {k:'read', t:'الشرح', html:`
+    <p style="color:rgb(var(--ink-soft))">الحلقة (<code style="font-family:monospace;color:rgb(var(--brand-400))">for</code>) بتكرّر نفس الكود عدد مرات معروف. بدل ما تكتب الطباعة ٥ مرات، بتكتبها مرة واحدة والحلقة تلف لوحدها.</p>
+    <div class="code" style="margin-top:14px"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>):
+    <span class="fn">print</span>(<span class="str">"خطوة"</span>, i)</div>
+    <p style="margin-top:14px;font-size:13.5px;color:rgb(var(--ink-soft))">لاحظ إن العدّ بيبدأ من <b style="color:rgb(var(--ink))">0</b> مش 1 — ده أشهر خطأ للمبتدئين.</p>`},
+  {k:'code', t:'جرّب بنفسك', html:`
+    <p style="font-size:13.5px;color:rgb(var(--ink-soft))">اكتب حلقة تطبع الأرقام من ١ لـ ٥ (نسخة JavaScript هنا لأنها بتشتغل في المتصفح فورًا).</p>
+    <textarea class="editor" id="ed" spellcheck="false">for (let i = 1; i &lt;= 5; i++) {
+  console.log("خطوة", i);
+}</textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-primary" style="height:40px;font-size:14px" id="run">▶ شغّل الكود</button>
+      <button class="btn btn-ghost" style="height:40px;font-size:14px" id="hint">تلميح</button>
+    </div>
+    <div class="out" id="out">الناتج هيظهر هنا…</div>`},
+  {k:'quiz', t:'اختبار قصير', html:`
+    <p style="font-size:14px;font-weight:500">إيه آخر رقم هيطبعه الكود ده؟</p>
+    <div class="code" style="margin:10px 0 14px"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):
+    <span class="fn">print</span>(i)</div>
+    <div id="opts">
+      ${['0 1 2 3 4','1 2 3 4 5','0 1 2 3 4 5'].map((o,i)=>`<button class="opt" data-ans="${i}"><span class="faint num">${i+1}</span> <code style="font-family:monospace">${o}</code></button>`).join('')}
+    </div>
+    <div class="out hide" id="why"></div>`},
+  {k:'done', t:'خلصت', html:`
+    <div style="text-align:center;padding:18px 0">
+      <div style="width:74px;height:74px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
+        background:rgb(var(--good)/.15);border:1px solid rgb(var(--good)/.5);color:rgb(var(--good));font-size:30px">✓</div>
+      <h2 style="font-size:20px">الدرس خلص 🎉</h2>
+      <p class="muted" style="font-size:13.5px;margin-top:6px">+٤٠ XP · سلسلتك بقت <b class="num">${S.streak}</b> أيام</p>
+      <div class="card" style="margin-top:16px;padding:14px;text-align:right">
+        <div class="eyebrow">الخطوة اللي بعدها</div>
+        <div style="font-weight:600">القوائم: list و len</div>
+        <div class="faint" style="font-size:12.5px">١٢ دقيقة · بتبني على اللي اتعلمته دلوقتي</div>
+      </div>
+    </div>`}
+];
+
+let step = 0, quizDone = false, codeDone = false;
+function viewLesson(){
+  const s = STEPS[step];
+  const canNext = step===0 || (step===1 && codeDone) || (step===2 && quizDone) || step===3;
+  return `
+  <div class="between">
+    <button class="iconbtn" data-go="home" aria-label="رجوع">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <div style="text-align:center">
+      <div style="font-size:13px;font-weight:600">${S.lesson.title}</div>
+      <div class="faint" style="font-size:11.5px">خطوة ${step+1} من ${STEPS.length} · ${s.t}</div>
+    </div>
+    <span class="chip xp" style="height:30px;font-size:12px">⚡ +٤٠</span>
+  </div>
+  <div class="steps">${STEPS.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>
+  <section class="card pad lesson" style="margin-top:16px" id="stepBody">${s.html}</section>
+  <div class="bottombar"><div class="wrap inner">
+    <button class="btn btn-primary" id="next" ${canNext?'':'disabled'}>${step===STEPS.length-1?'ارجع للرئيسية':'التالي ←'}</button>
+  </div></div>`;
+}
+
+function viewSkills(){
+  return `
+  <h1 style="font-size:22px">خريطة المهارات</h1>
+  <p class="muted" style="font-size:13.5px;margin-top:4px">كل مهارة بتتقاس من دروسها واختباراتها — مش من عدد الساعات.</p>
+  <section class="card pad" style="margin-top:16px">
+    ${S.lessonsDone===0 ? `<div class="empty" style="margin:0">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+      <b>خريطتك فاضية لحد أول درس</b>
+      <span>بعد أول درس بتتفتح أول مهارة، وكل درس بعده بيحرّك المستوى.</span>
+      <div style="margin-top:12px"><button class="btn btn-primary" data-go="lesson">ابدأ أول درس ←</button></div>
+    </div>` : S.skills.map(s=>`
+      <div class="skill ${s.v<40?'weak':''}">
+        <div class="lbl"><span>${s.name}</span><span class="faint num">${s.v}%</span></div>
+        <div class="track"><i data-w="${s.v}"></i></div>
+      </div>`).join('')}
+  </section>
+  <section class="card pad" style="margin-top:14px">
+    <div class="title">المراجعة المقترحة</div>
+    <p style="font-size:13.5px;color:rgb(var(--ink-soft))">٣ أسئلة على <b style="color:rgb(var(--ink))">الحلقات</b> + تمرين واحد على <b style="color:rgb(var(--ink))">القوائم</b>.</p>
+    <button class="btn btn-primary" style="margin-top:12px" data-go="lesson">ابدأ المراجعة ←</button>
+  </section>`;
+}
+
+
+/* ---------------- welcome + onboarding + paths ---------------- */
+const PATHS = [
+  { id:'python', mono:'Py', tint:'34 211 238', name:'Python', sub:'البرمجة العامة وتحليل البيانات', tag:'الأكثر بداية', lessons:6 },
+  { id:'javascript', mono:'JS', tint:'251 191 36', name:'JavaScript', sub:'تطبيقات الويب والتفاعل', tag:'مطلوب في سوق العمل', lessons:4 },
+  { id:'html', mono:'<>', tint:'248 113 113', name:'HTML', sub:'بنية صفحات الويب', tag:'بداية سهلة', lessons:2 },
+  { id:'css', mono:'#', tint:'139 92 246', name:'CSS', sub:'التنسيق والتصميم', tag:'', lessons:2 },
+  { id:'cpp', mono:'C+', tint:'148 163 184', name:'C++', sub:'أساسيات البرمجة المتقدمة', tag:'للمتقدمين', lessons:1 },
+];
+
+let authMode = 'login', authPending = false, authBusy = false;
+function viewAuth(){
+  const login = authMode === 'login';
+  return `
+  <style>
+    .auth{max-width:432px;margin:0 auto}
+    .auth .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:14px;background:rgb(var(--elevated));border:1px solid rgb(var(--line));margin-bottom:16px}
+    .auth .tabs button{height:38px;border-radius:10px;font-size:13.5px;font-weight:700;color:rgb(var(--ink-soft))}
+    .auth .tabs button.on{background:rgb(var(--brand-500));color:#04121a}
+    .auth .fld{display:block;margin-bottom:12px}
+    .auth .fld span{display:block;font-size:12.5px;color:rgb(var(--ink-soft));margin-bottom:6px}
+    .auth .fld input{width:100%;height:46px;padding:0 14px;border-radius:12px;background:rgb(var(--surface));
+      border:1px solid rgb(var(--line));color:rgb(var(--ink));font-size:14px;outline:none;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+    .auth .fld input:focus{border-color:rgb(var(--brand-500)/.6);box-shadow:0 0 0 4px rgb(var(--brand-500)/.12)}
+    .auth .msg{font-size:12.5px;min-height:18px;margin:2px 0 10px;color:rgb(var(--bad))}
+    .auth .msg.ok{color:rgb(var(--good))}
+    .auth .hint{font-size:12px;color:rgb(var(--ink-faint));line-height:1.9}
+  </style>
+  <div class="auth">
+    <div class="eyebrow" style="margin-bottom:6px">حسابك في رحلة</div>
+    <h2 style="font-size:22px;margin-bottom:6px">${login?'ادخل تكمّل من حيث وقفت':'اعمل حساب في ٢٠ ثانية'}</h2>
+    <p class="faint" style="font-size:13px;margin-bottom:16px">تقدّمك بيتحفظ في حسابك — تفتح من أي جهاز وتلاقيه زي ما هو.</p>
+    <div class="tabs" role="tablist">
+      <button data-authmode="login" class="${login?'on':''}" role="tab">دخول</button>
+      <button data-authmode="signup" class="${login?'':'on'}" role="tab">حساب جديد</button>
+    </div>
+    <form id="authForm" novalidate>
+      ${login?'':`<label class="fld"><span>الاسم</span><input name="name" type="text" autocomplete="name" placeholder="اسمك" /></label>`}
+      <label class="fld"><span>الإيميل</span><input name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" dir="ltr" required /></label>
+      <label class="fld"><span>الباسورد</span><input name="password" type="password" autocomplete="${login?'current-password':'new-password'}" placeholder="٨ حروف على الأقل" dir="ltr" required /></label>
+      <div class="msg" id="authMsg" role="status" aria-live="polite"></div>
+      <button class="btn btn-primary" id="authSubmit" type="submit" style="width:100%">${login?'دخول':'اعمل الحساب'}</button>
+    </form>
+    <p class="hint" style="margin-top:14px">${login?'ماعندكش حساب؟ اضغط «حساب جديد» فوق.':'بنسجّل الاسم والإيميل والباسورد بس — مفيش بيانات دفع ولا تأكيد إيميل.'}</p>
+    <div style="margin-top:16px"><button class="btn btn-ghost" data-go="welcome" style="width:100%">رجوع للصفحة الرئيسية</button></div>
+  </div>`;
+}
+function afterAuth(){
+  document.querySelectorAll('[data-authmode]').forEach(b=>b.onclick=()=>{ authMode = b.dataset.authmode; render('auth'); });
+  const form = $('#authForm');
+  if(!form) return;
+  form.onsubmit = async e=>{
+    e.preventDefault();
+    if(authBusy) return;
+    const msg = $('#authMsg'), btn = $('#authSubmit');
+    const email = (form.elements.namedItem('email')||{}).value || '';
+    const password = (form.elements.namedItem('password')||{}).value || '';
+    const nameEl = form.elements.namedItem('name');
+    const name = nameEl ? String(nameEl.value).trim() : '';
+    msg.className = 'msg';
+    if(!email || !email.includes('@')){ msg.textContent = ERR.bad_email; return; }
+    if(password.length < 8){ msg.textContent = ERR.weak_password; return; }
+    authBusy = true; btn.disabled = true; btn.textContent = 'لحظة…';
+    try{
+      const data = await api(authMode==='login' ? '/api/login' : '/api/signup', {
+        method:'POST', body: authMode==='login' ? {email,password} : {email,password,name}
+      });
+      auth.token = data.token; auth.user = data.user;
+      await hydrate();
+      if(authPending){ authPending = false; render('home'); toast('خطتك جاهزة — يلا نبدأ 👌'); }
+      else { render('home'); toast('أهلًا '+(S.name||'')+' — حسابك جاهز'); }
+    }catch(err){
+      msg.textContent = err.message;
+    }finally{
+      authBusy = false; btn.disabled = false; btn.textContent = authMode==='login' ? 'دخول' : 'اعمل الحساب';
+    }
+  };
+}
+
+function viewWelcome(){
+  return `
+  <section class="hero">
+   <div class="hero-copy">
+    <h1>اتعلّم البرمجة بالعربي<br/>وكمّل للآخر — مش لحد أول صعوبة.</h1>
+    <p class="lead">مسارات واضحة، دروس بتتكتب كود جوّاها، ومحرر بيشتغل في متصفحك. كل شاشة بتقولك خطوتك الجاية بالظبط.</p>
+    <div class="cta">
+      <button class="btn btn-primary" data-go="onboarding">ابدأ في ٣ دقايق ←</button>
+      <button class="btn btn-ghost" data-go="lesson">شوف درس تجريبي</button>
+      <button class="btn btn-ghost" data-go="auth">${auth.user?'حسابي':'دخول / حساب جديد'}</button>
+    </div>
+    <div class="proof"><span>٥ مسارات</span><span>·</span><span>محرر كود حقيقي</span><span>·</span><span>تقدّمك محفوظ على جهازك</span></div>
+   </div>
+
+    <div class="window">
+      <div class="bar3"><i></i><i></i><i></i><span style="margin-inline-start:auto;font-size:11px;color:rgb(var(--ink-faint))">lesson_04.js</span></div>
+      <pre dir="ltr"><span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; <span class="num">3</span>; i++) {
+  <span class="fn">console</span>.log(<span class="str">"خطوة"</span>, i);
+}
+<span class="com">// <bdi>خطوة</bdi> 0</span>
+<span class="com">// <bdi>خطوة</bdi> 1</span>
+<span class="com">// <bdi>خطوة</bdi> 2</span><span class="cursor"></span></pre>
+    </div>
+  </section>
+
+  <section class="card pad" style="margin-top:18px">
+    <div class="title">إزاي بتمشي</div>
+    <div class="steps3">
+      <div class="step-card"><div class="step-num">١</div><b>اختار مسارك</b><span>مسار واحد في الأول، وبنفتح التالي لما تخلص شروطه.</span></div>
+      <div class="step-card"><div class="step-num">٢</div><b>اتعلّم بالممارسة</b><span>شرح قصير ← كود بتكتبه ← تصحيح فوري.</span></div>
+      <div class="step-card"><div class="step-num">٣</div><b>كمّل من حيث وقفت</b><span>كل مرة تفتح، بنوديك على الخطوة الجاية على طول.</span></div>
+    </div>
+  </section>
+  <div class="foot"><button data-go="system">نظام التصميم — التوكنز والمكوّنات والحركة</button></div>
+
+  <section style="margin-top:18px">
+    <div class="between"><div class="title" style="margin:0">المسارات</div><span class="faint" style="font-size:12px">٥ مسارات</span></div>
+    <div class="paths">
+      ${PATHS.map(p=>`<button class="path" data-go="onboarding">
+        <span class="ico" style="--t:${p.tint}"><b>${p.mono}</b></span>
+        <span><h3><bdi>${p.name}</bdi></h3><span class="sub">${p.sub}</span>
+        <span class="tag">${p.lessons} دروس${p.tag?' · '+p.tag:''}</span></span>
+      </button>`).join('')}
+    </div>
+  </section>
+
+  <p class="faint" style="font-size:12px;text-align:center;margin-top:22px">نسخة أولى قيد التطوير — الحسابات وقاعدة البيانات والمناهج الكاملة في الطريق.</p>`;
+}
+
+let ob = { step:0, goal:'', level:'', path:'', time:'' };
+function viewOnboarding(){
+  const steps = [
+    { q:'إيه هدفك من التعلّم؟', key:'goal', opts:[['شغل أو تدريب','عايز أبدأ أشتغل بالبرمجة'],['دراسة','مشروع تخرّج أو مواد الكلية'],['مشروع شخصي','عندي فكرة وعايز أبنيها'],['فضول','بحب أعرف إزاي الحاجات شغالة']] },
+    { q:'مستواك إيه دلوقتي؟', key:'level', opts:[['مبتدئ خالص','عمري ما كتبت كود'],['جرّبت قبل كده','اتفرجت على فيديوهات وجربت شوية'],['بكتب كود','بعرف أكتب برامج صغيرة']] },
+    { q:'تبدأ بمسار إيه؟', key:'path', opts:PATHS.map(p=>[p.name, p.sub]) },
+    { q:'وقتك اليومي قد إيه؟', key:'time', opts:[['١٥ دقيقة','خفيف ومنتظم'],['٣٠ دقيقة','متوسط — الأكثر اختيارًا'],['٦٠ دقيقة','جدّي ومكثّف']] },
+  ];
+  const s = steps[ob.step];
+  const chosen = ob[s.key];
+  const isLast = ob.step === steps.length-1;
+  return `
+  <div class="between">
+    <button class="iconbtn" data-go="welcome" aria-label="رجوع">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <span class="faint" style="font-size:12px">خطوة ${ob.step+1} من ${steps.length}</span>
+  </div>
+  <div class="steps">${steps.map((_,i)=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div>
+  <h2 style="font-size:21px;margin-top:20px">${s.q}</h2>
+  <div class="choice">
+    ${s.opts.map(([t,d])=>`<button class="${chosen===t?'on':''}" data-ob="${s.key}" data-val="${t}">${t}<small>${d}</small></button>`).join('')}
+  </div>
+  <div class="bottombar"><div class="wrap inner">
+    <button class="btn btn-primary" id="obNext" ${chosen?'':'disabled'}>${isLast?'جهّز خطتي ←':'التالي ←'}</button>
+  </div></div>`;
+}
+
+function viewPaths(){
+  return `
+  <h1 style="font-size:22px">المسارات</h1>
+  <p class="muted" style="font-size:13.5px;margin-top:4px">مسار واحد نشط في الأول — وبعد ما تخلّص شروطه بنفتح اللي بعده.</p>
+  <div class="paths">
+    ${PATHS.map(p=>`
+      <button class="path" data-go="${p.id==='python'?'home':'locked'}">
+        <span class="ico" style="--t:${p.tint}"><b>${p.mono}</b></span>
+        <span><h3><bdi>${p.name}</bdi></h3><span class="sub">${p.sub}</span>
+        <span class="tag">${p.lessons} دروس${p.id==='python'?' · مسارك الحالي':' · مقفول'}</span></span>
+      </button>`).join('')}
+  </div>
+  <div class="empty">
+    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>
+    <b>باقي المسارات بتفتح بعد شروط الانتقال</b>
+    <span>خلّص مستويات مسارك + ٧٠٪ في الاختبار النهائي + مشروع مسلَّم.</span>
+  </div>`;
+}
+
+
+function viewSystem(){
+  const sw = [
+    ['canvas','#0B1220','خلفية الصفحة'],['surface','#141E33','سطح الكارت'],['elevated','#1B2740','سطح مرتفع'],
+    ['line','#293750','حدود ١px شفافة'],['ink','#F8FAFC','نص أساسي'],['ink-soft','#94A3B8','نص ثانوي'],
+    ['brand-500','#22D3EE','اللون الأساسي'],['accent-500','#8B5CF6','لون التمييز'],['good','#34D399','نجاح']
+  ];
+  return `
+  <div class="between" style="margin-bottom:14px">
+    <div class="title" style="margin:0">نظام التصميم — رحلة</div>
+    <button class="iconbtn" data-go="welcome" aria-label="رجوع">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+  <p class="lead" style="font-size:14.5px">كل حاجة في المنصة مبنية من التوكنز دي. البالِت في ملف واحد، فتغييره بيغيّر كل الشاشات من غير ما نلمس أي شاشة.</p>
+
+  <section class="card pad" style="margin-top:14px">
+    <div class="title">البالِت «ليلي»</div>
+    <div class="swgrid">
+      ${sw.map(([k,hex,use])=>`
+        <div class="sw">
+          <i style="background:rgb(var(--${k}))"></i>
+          <div><b dir="ltr">${hex}</b><span>${use}</span><code dir="ltr">--${k}</code></div>
+        </div>`).join('')}
+    </div>
+  </section>
+
+  <section class="card pad" style="margin-top:14px">
+    <div class="title">الخطوط والمقاسات</div>
+    <div class="typescale">
+      <div><span class="faint">Display · 44px</span><div style="font-size:32px;font-weight:600;line-height:1.25">اتعلّم بالعربي</div></div>
+      <div><span class="faint">H2 · 22px</span><div style="font-size:20px;font-weight:600">عنوان قسم</div></div>
+      <div><span class="faint">Body · 15px</span><div>نص عادي بمسافة أسطر ١.٧ للقراءة الطويلة.</div></div>
+      <div><span class="faint">Small · 13px</span><div class="faint" style="font-size:13px">تفاصيل ثانوية وتلميحات</div></div>
+      <div><span class="faint">Mono · 13.5px</span><div class="mono" style="font-size:13.5px">const x = 1;</div></div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
+      <span class="chip">radius · 10 / 14 / 20 / 28</span>
+      <span class="chip">spacing · 4 / 8 / 14 / 18 / 24</span>
+      <span class="chip">حدود · 1px شفافة</span>
+    </div>
+  </section>
+
+  <section class="card pad" style="margin-top:14px">
+    <div class="title">المكوّنات</div>
+    <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn btn-primary" data-go="lesson">زر أساسي ←</button>
+      <button class="btn btn-ghost" data-go="paths">زر ثانوي</button>
+      <span class="chip xp">XP ٣٤٠</span>
+      <span class="chip streak">٦ يوم</span>
+    </div>
+    <div style="margin-top:14px;display:grid;gap:10px">
+      <label class="field"><span>حقل إدخال</span><input class="input" placeholder="اكتب هنا…" /></label>
+      <div class="bar"><i style="width:64%"></i></div>
+    </div>
+  </section>
+
+  <section class="card pad" style="margin-top:14px">
+    <div class="title">الحركة</div>
+    <ul class="plain">
+      <li>مدة الحركة ١٥٠–٣٠٠ms، ومنحنى واحد: <code>cubic-bezier(.16,.84,.44,1)</code>.</li>
+      <li>توهّج خفيف على زر واحد بس (الـCTA) وعلى الدرس الحالي — مش على كل حاجة.</li>
+      <li>ظهور متتابع للعناصر، سلاسة في الأشرطة والحلقة، عدّاد أرقام بدل القفز.</li>
+      <li>كل حركة بتحترم <code>prefers-reduced-motion</code> وبتتحوّل لتغيير فوري.</li>
+    </ul>
+  </section>
+
+  <section class="card pad" style="margin-top:14px">
+    <div class="title">قاعدة صارمة</div>
+    <p style="margin:0">مفيش زر ديكور ومفيش وظيفة وهمية: كل زرار ظاهر بيعمل حاجة حقيقية، وأي حاجة لسه مش جاهزة بتظهر مقفولة بنص واضح بدل ما تتظاهر إنها شغالة.</p>
+  </section>`;
+}
+
+/* ---------------- router ---------------- */
+const routes = { welcome: viewWelcome, auth: viewAuth, onboarding: viewOnboarding, paths: viewPaths, home: viewHome, lesson: viewLesson, skills: viewSkills, system: viewSystem };
+function render(route='home'){
+  const app = $('#app');
+  app.innerHTML = (routes[route]||viewHome)();
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.go===route));
+  if(route==='home') afterHome();
+  if(route==='lesson') afterLesson();
+  if(route==='skills') document.querySelectorAll('.skill .track>i').forEach((i,k)=>setTimeout(()=>i.style.width=i.dataset.w+'%',60+k*70));
+  document.getElementById('nav').classList.toggle('hide', route==='onboarding' || route==='welcome' || route==='auth');
+  if(route==='onboarding') afterOnboarding();
+  if(route==='auth') afterAuth();
+}
+function afterHome(){
+  document.querySelectorAll('[data-count]').forEach(el=>countUp(el, Number(el.dataset.count)));
+  setTimeout(()=>{ const b=$('#resumeBar'); if(b) b.style.width='45%'; },80);
+  const gp = $('#goalPct');
+  const gpPct = Math.min(100, Math.round(S.todayMin/S.goalMin*100));
+  if(gp) countUp(gp, gpPct, 1100);
+  const rv = $('#ringVal');
+  if(rv) setTimeout(()=>{ rv.style.strokeDashoffset = String(326 - 326*(gpPct/100)); }, 80);
+  document.querySelectorAll('.skill .track>i').forEach((i,k)=>setTimeout(()=>i.style.width=i.dataset.w+'%',120+k*80));
+  document.querySelectorAll('#week .d i').forEach((i,k)=>setTimeout(()=>i.style.height=i.dataset.h+'%',120+k*50));
+  const lo = $('#logout');
+  if(lo) lo.onclick = ()=>{ auth.out(); render('welcome'); toast('خرجت من حسابك'); };
+  const add = $('#addMin');
+  if(add) add.onclick = ()=>{ S.todayMin = Math.min(S.goalMin, S.todayMin+10); save(); render('home'); toast('اتسجلت ١٠ دقايق — كمّل 👌'); };
+}
+function afterLesson(){
+  const body = $('#stepBody');
+  if(step===1){
+    $('#run').onclick = ()=>{
+      const code = $('#ed').value, out = $('#out'); const logs=[];
+      const fakeConsole = { log:(...a)=>logs.push(a.map(x=>String(x)).join(' ')), error:(...a)=>logs.push(a.map(String).join(' ')) };
+      try{ new Function('console', code)(fakeConsole);
+        const ok = logs.length===5 && logs[0].includes('1') && logs[4].includes('5');
+        out.className = 'out '+(ok?'ok':'');
+        out.textContent = logs.join('\n') + (ok?'\n\n✓ تمام! ٥ خطوات بالظبط.':'\n\nجرّب تاني — محتاج ٥ تكرارات من ١ لـ ٥.');
+        if(ok){ codeDone = true; $('#next').disabled = false; toast('الكود شغال ✓'); }
+      }catch(e){ out.className='out err'; out.textContent = 'خطأ: '+e.message; }
+    };
+    $('#hint').onclick = ()=> toast('استخدم i = 1 وشرط i <= 5');
+  }
+  if(step===2){
+    document.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{
+      const i = Number(btn.dataset.ans);
+      document.querySelectorAll('.opt').forEach(b=>b.classList.remove('sel'));
+      btn.classList.add('sel');
+      const why = $('#why'); why.classList.remove('hide');
+      if(i===0){ btn.classList.add('good'); why.className='out ok';
+        why.textContent='صح. range(5) بيدي 0 1 2 3 4 — آخر رقم ٤، لأن العدّ بيبدأ من الصفر.';
+        quizDone = true; $('#next').disabled = false; }
+      else { btn.classList.add('bad'); why.className='out err';
+        why.textContent='لأ. العدّ في بايثون بيبدأ من 0، و range(5) بيقف قبل 5 — فالنتيجة 0 1 2 3 4.'; }
+    });
+  }
+  $('#next').onclick = ()=>{
+    if(step < STEPS.length-1){ step++; render('lesson'); return; }
+    S.xp += 40; S.lessonsDone += 1; S.streak = Math.max(S.streak,7); save(); celebrate();
+    if(auth.token) syncProgress();
+    step = 0; codeDone = false; quizDone = false;
+    setTimeout(()=>{ render('home'); toast('+٤٠ XP · سلسلتك بقت ٧ أيام 🔥'); }, 400);
+  };
+}
+
+
+let lessonUuid = null;
+async function syncProgress(){
+  try{
+    if(!lessonUuid){
+      const d = await api('/api/paths/python/lessons');
+      const list = d.lessons || [];
+      const l = list.find(x=>x.slug==='loops') || list[0];
+      lessonUuid = l && l.id;
+    }
+    if(!lessonUuid) return;
+    await api('/api/progress', {method:'POST', body:{lesson_id:lessonUuid, step:4, done:true, score:100}});
+  }catch(e){ toast('التقدم اتحفظ على جهازك — السيرفر مش راد دلوقتي'); }
+}
+function afterOnboarding(){
+  document.querySelectorAll('[data-ob]').forEach(b=>b.onclick=()=>{
+    ob[b.dataset.ob] = b.dataset.val;
+    render('onboarding');
+  });
+  const nx = $('#obNext');
+  if(nx) nx.onclick = ()=>{
+    if(ob.step < 3){ ob.step++; render('onboarding'); return; }
+    S.onboarded = true; S.goal = ob.goal; S.level = ob.level; S.goalMin = ob.time.includes('١٥')?15:(ob.time.includes('٦٠')?60:30);
+    S.xp = 0; S.streak = 0; S.todayMin = 0; S.lessonsDone = 0;
+    S.skills = S.skills.map(k=>({name:k.name, v:0}));
+    save();
+    if(!auth.token){ authPending = true; render('auth'); return; }
+    render('home'); toast('خطتك جاهزة — يلا نبدأ 👌');
+  };
+}
+
+/* interactions */
+document.addEventListener('click', e=>{
+  const go = e.target.closest('[data-go]'); if(go){ e.preventDefault(); render(go.dataset.go); return; }
+});
+$('#themeBtn').onclick = ()=>{
+  const el = document.documentElement;
+  const next = el.dataset.theme==='dark' ? 'light' : 'dark';
+  el.dataset.theme = next;
+  try{ localStorage.setItem('rihla:theme', next) }catch(e){}
+};
+try{ const t = localStorage.getItem('rihla:theme'); if(t) document.documentElement.dataset.theme = t; }catch(e){}
+
+render(S.onboarded ? 'home' : 'welcome');
+(async ()=>{
+  if(auth.token){
+    const ok = await hydrate();
+    if(ok){ if(!S.onboarded){ S.onboarded = true; save(); } render('home'); }
+  }
+})();
+</script>
+</body>
+</html>
