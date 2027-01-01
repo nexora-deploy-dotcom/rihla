@@ -1,4 +1,4 @@
-import { steps, btn, chip } from '../ui/primitives.js';
+import { steps, btn, chip, ar, minutesLabel } from '../ui/primitives.js';
 import { state, completeLesson, signedIn } from '../state.js';
 import { contentApi, aiApi } from '../api.js';
 
@@ -9,11 +9,22 @@ const step = () => bodySteps(cur())[idx] || { kind: 'read', title: 'الشرح',
 
 export const render = () => {
   const l = cur();
-  if (!l) return `<main class="wrap"><section class="section"><div class="card"><h3>مفيش درس</h3><p class="sub">اختار مسار الأول.</p><div style="margin-top:16px"><a class="btn btn-primary" href="#/paths">المسارات</a></div></div></section></main>`;
+  if (!l) return `<main class="wrap"><section class="section"><div class="card" style="text-align:center;max-width:520px;margin-inline:auto">
+      <div class="fine">مفيش درس مفتوح</div>
+      <h3 style="margin-top:10px">اختار مسارك الأول</h3>
+      <p class="sub">كل مسار فيه دروس مرتبة من الأسهل — أول درس بياخد ٨ دقايق بس.</p>
+      <div style="margin-top:20px"><a class="btn btn-primary" href="#/paths" style="width:100%">شوف المسارات</a></div>
+    </div></section></main>`;
+  if (!bodySteps(l).length) return `<main class="wrap"><section class="section"><div class="card" style="text-align:center;max-width:520px;margin-inline:auto">
+      <div class="fine">${l.title}</div>
+      <h3 style="margin-top:10px">الدرس لسه بيتجهّز</h3>
+      <p class="sub">المحتوى بيتكتب دلوقتي وهيتفتح قريب. جرّب درس تاني من نفس المسار.</p>
+      <div style="margin-top:20px"><a class="btn btn-primary" href="#/paths" style="width:100%">رجوع للمسارات</a></div>
+    </div></section></main>`;
   const s = step();
   const total = bodySteps(l).length || 1;
   return `<main class="wrap"><section class="section">
-    <div class="between"><div class="fine">${l.title}</div><div class="row" style="gap:10px">${chip(`${l.minutes} دقيقة`)}<span class="avatar-slot sm" title="مساعدك في رحلة">؟</span></div></div>
+    <div class="between"><div class="fine">${l.title}</div><div class="row" style="gap:10px">${chip(minutesLabel(l.minutes))}<span class="avatar-slot sm" title="مساعدك في رحلة">؟</span></div></div>
     <div style="margin:18px 0 18px">${steps(total, idx, idx, { final: true })}</div>
     <details class="chapters">
       <summary>قائمة الفصول <span aria-hidden="true">‹</span></summary>
