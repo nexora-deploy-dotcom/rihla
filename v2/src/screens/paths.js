@@ -1,12 +1,12 @@
-import { state } from '../state.js';
-import { chip, ar, lessonsLabel } from '../ui/primitives.js';
+import { state } from '../state.js?v=22';
+import { chip, ar, lessonsLabel } from '../ui/primitives.js?v=22';
 export const render = () => `
 <main class="wrap"><section class="section">
   <div class="between"><h1 class="section-type">المسارات</h1>${chip(`${ar((state.paths || []).length)} مسارات`)}</div>
   <div class="grid-paths" style="margin-top:24px">
     ${(state.paths || []).map(p => {
-      const locked = p.lessons === 0;
-      return `<a class="card" href="${locked ? '#/paths' : `#/lesson?path=${p.id}`}" style="display:block;${locked ? 'opacity:.65' : ''}">
+      const locked = !p.first;
+      return `<a class="card" href="${locked ? '#/paths' : `#/lesson/${p.first}`}" style="display:block;${locked ? 'opacity:.65' : ''}">
         <div class="row" style="justify-content:space-between">
           <span class="mono" style="font-size:13px;color:var(--ink-2)">${p.id.toUpperCase()}</span>
           ${locked ? chip('قريبًا') : chip(lessonsLabel(p.lessons), 'lilac')}
