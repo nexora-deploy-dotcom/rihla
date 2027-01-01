@@ -1,3 +1,4 @@
+const iso = s => /[\u0600-\u06FF]/.test(String(s)) ? `<bdi>${s}</bdi>` : `<bdi dir="ltr">${s}</bdi>`;
 import { ar, chip } from '../ui/primitives.js';
 import { character } from '../ui/characters.js';
 import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js';
@@ -108,7 +109,7 @@ export const render = () => {
               <span class="chip ${r.correct ? 'yolk' : ''}">${r.correct ? 'صح' : 'غلط'}</span></div>
             <p class="sub" style="color:var(--ink);font-weight:700">${q.content}</p>
             ${q.type === 'choice'
-              ? `<ul class="list" style="margin-top:10px">${q.choices.map(c => `<li><b>${c.correct ? '✓' : '✗'}</b><span>${c.content} — ${c.why}</span></li>`).join('')}</ul>`
+              ? `<ul class="list" style="margin-top:10px">${q.choices.map(c => `<li><b>${c.correct ? '✓' : '✗'}</b><span>${iso(c.content)} — ${c.why}</span></li>`).join('')}</ul>`
               : `<div class="beforeafter" style="margin-top:10px">
                    <div><div class="fine" style="color:var(--ink-2)">كودك</div><pre class="example">${(r.answer || '').replace(/</g, '&lt;')}</pre></div>
                    <div><div class="fine" style="color:var(--ink-2)">كود الحل</div><pre class="example">${q.model.replace(/</g, '&lt;')}</pre></div>
@@ -127,7 +128,7 @@ export const render = () => {
     <div class="card" style="margin-top:16px">
       <h3>${q.content}</h3>
       ${q.type === 'choice'
-        ? `<div class="stack" style="gap:10px;margin-top:16px">${q.choices.map(c => `<button class="choice" data-c="${c.id}">${c.content}</button>`).join('')}</div>`
+        ? `<div class="stack" style="gap:10px;margin-top:16px">${q.choices.map(c => `<button class="choice" data-c="${c.id}">${iso(c.content)}</button>`).join('')}</div>`
         : `<div class="editorwrap" style="margin-top:16px"><textarea class="editor" id="ans" spellcheck="false"></textarea></div>
            <div class="row" style="gap:12px;margin-top:14px"><button class="btn btn-yolk" id="run">تشغيل الكود</button></div>
            <pre class="out" id="out">وحدة النتائج</pre>`}
