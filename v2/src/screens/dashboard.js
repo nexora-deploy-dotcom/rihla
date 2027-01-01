@@ -1,6 +1,12 @@
-import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js';
-import { state, todayMinutes } from '../state.js';
-import { session } from '../api.js';
+import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js?v=35';
+import { state, todayMinutes } from '../state.js?v=35';
+import { session, contentApi } from '../api.js?v=35';
+
+// المسار اللي الطالب اختاره في الـonboarding (لو مفيش، JavaScript افتراضي)
+const chosenPath = () => {
+  try { const d = JSON.parse(localStorage.getItem('rihla:onboarding') || '{}'); return d.path || 'javascript'; }
+  catch { return 'javascript'; }
+};
 
 const week = () => {
   const out = [];
@@ -20,7 +26,7 @@ export const render = () => {
   const goal = 30;
   const pct = Math.min(100, Math.round(today / goal * 100));
   const firstRun = totals.lessons_done === 0;
-  const next = (state.lessons || [])[0];
+  const next = state.nextLesson || (state.lessons || [])[0];
   const w = week();
   const max = Math.max(30, ...w.map(d => d.min));
 
@@ -75,6 +81,18 @@ export const render = () => {
       </div>
     </div>
   </section></main>`;
+};
+
+// الدرس الجاي = أول درس مش مكتمل في المسار المختار (مش أول درس دايمًا)
+export const load = async () => {
+  const pid = chosenPath();
+  try {
+    const { lessons } = await contentApi.lessons(pid);
+    if (Array.isArray(lessons) && lessons.length) state.lessons = lessons;
+  } catch {}
+  const done = new Set((state.progress || []).filter(p => p.done).map(p => p.lesson_id));
+  const list = state.lessons || [];
+  state.nextLesson = list.find(l => !done.has(l.id)) || list[0] || null;
 };
 
 export const mount = () => {
