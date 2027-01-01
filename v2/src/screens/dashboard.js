@@ -1,0 +1,82 @@
+import { ticket, bar, chip, btn } from '../ui/primitives.js';
+import { state, todayMinutes } from '../state.js';
+import { session } from '../api.js';
+
+const week = () => {
+  const out = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const row = (state.minutes || []).find(m => m.day === key);
+    out.push({ key, label: ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'][d.getDay()], min: row ? Number(row.minutes) : 0, today: i === 0 });
+  }
+  return out;
+};
+
+export const render = () => {
+  const user = session.user;
+  const totals = state.totals || { xp: 0, lessons_done: 0 };
+  const today = todayMinutes();
+  const goal = 30;
+  const pct = Math.min(100, Math.round(today / goal * 100));
+  const firstRun = totals.lessons_done === 0;
+  const next = (state.lessons || [])[0];
+  const w = week();
+  const max = Math.max(30, ...w.map(d => d.min));
+
+  return `<main class="wrap"><section class="section">
+    <div class="between" style="align-items:flex-start;gap:16px">
+      <div>
+        <div class="fine">${user ? 'حسابك' : 'زائر'}</div>
+        <h1 class="section-type" style="margin-top:8px">أهلًا ${user ? (user.name || '') : ''}</h1>
+      </div>
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        ${chip(`${totals.xp} XP`, 'yolk')}
+        ${chip(`${totals.lessons_done} درس مكتمل`)}
+      </div>
+    </div>
+
+    ${!user ? `<div class="card" style="margin-top:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <span style="flex:1;min-width:220px;font-weight:700">تقدّمك مش محفوظ لأنك مش مسجّل دخول.</span>
+        <a class="btn btn-primary" href="#/auth">سجّل دخول</a></div>` : ''}
+
+    <div class="grid-2" style="margin-top:24px">
+      ${firstRun
+        ? ticket({ head: 'أول خطوة', title: next ? next.title : 'ابدأ بمسار Python', meta: next ? `الأساسيات · ${next.minutes} دقيقة` : 'اختار مسارك الأول', code: 'RHL-FIRST-01', cut: '58%' })
+        : ticket({ head: 'كمّل من حيث وقفت', title: next ? next.title : 'الدرس الجاي', meta: next ? `${next.minutes} دقيقة · الدرس ${next.position}` : '', code: 'RHL-NEXT', cut: '58%' })}
+      <div class="card">
+        <h3>هدف النهاردة</h3>
+        <p class="sub">${today} من ${goal} دقيقة</p>
+        <div style="margin-top:18px">${bar(pct)}</div>
+        <div class="row" style="gap:10px;margin-top:16px">${chip(pct + '٪', pct >= 100 ? 'yolk' : '')}</div>
+        <div style="margin-top:22px">${next ? `<a class="btn btn-primary" href="#/lesson/${next.id}" style="width:100%">${firstRun ? 'ابدأ أول درس' : 'كمّل الدرس'}</a>` : ''}</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:24px">
+      <div class="card">
+        <h3>نشاط الأسبوع</h3>
+        <div class="week">
+          ${w.map(d => `<div class="d ${d.today ? 'today' : ''}"><i data-h="${Math.round(d.min / max * 100)}"></i><span>${d.label}</span></div>`).join('')}
+        </div>
+        <p class="sub" style="margin-top:12px">${w.reduce((a, b) => a + b.min, 0)} دقيقة تعلّم هذا الأسبوع</p>
+      </div>
+      <div class="card">
+        <h3>الخطوة الجاية</h3>
+        <ul class="list" style="margin-top:14px">
+          ${firstRun ? `<li><b>١</b><span>افتح درس <b>${next ? next.title : 'المتغيرات'}</b></span></li>
+                       <li><b>٢</b><span>اكتب أول سطر كود في المحرر</span></li>
+                       <li><b>٣</b><span>اختبار قصير ← +٤٠ XP</span></li>`
+                    : `<li><b>١</b><span>خلّص <b>${next ? next.title : 'الدرس الجاي'}</b></span></li>
+                       <li><b>٢</b><span>جرّب التمرين في المحرر</span></li>
+                       <li><b>٣</b><span>اختبار الدرس ← +٤٠ XP</span></li>`}
+        </ul>
+        <div style="margin-top:18px">${next ? `<a class="btn btn-yolk" href="#/lesson/${next.id}" style="width:100%">يلا بينا</a>` : ''}</div>
+      </div>
+    </div>
+  </section></main>`;
+};
+
+export const mount = () => {
+  document.querySelectorAll('.week .d i').forEach((el, i) => setTimeout(() => el.style.height = (el.dataset.h || 0) + '%', 80 + i * 60));
+};
