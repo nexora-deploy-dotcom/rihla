@@ -3,7 +3,7 @@ export const CSS = `
 .card{
   background:var(--paper);color:var(--ink);
   border:var(--line);border-radius:var(--r-card);
-  box-shadow:var(--shadow-card);padding:24px;
+  box-shadow:var(--shadow-card);padding:26px;
 }
 .card h3{font-size:var(--t-h);line-height:var(--lh-h);font-weight:var(--w-h);letter-spacing:var(--ls-h)}
 .card .sub{color:var(--ink-2);font-size:var(--t-body);line-height:var(--lh-body);margin-top:10px}
@@ -16,15 +16,15 @@ export const CSS = `
   transition:transform var(--dur-btn) var(--ease-pane),box-shadow var(--dur-btn) var(--ease-pane);
   text-align:center;text-decoration:none;
 }
-.btn-primary{background:var(--violet);color:#fff;box-shadow:var(--shadow-card)}
-.btn-yolk{background:var(--yolk);color:var(--ink);box-shadow:var(--shadow-card)}
+.btn-primary{background:var(--violet);color:#FFFAF0;border:2px solid var(--ink);box-shadow:var(--shadow-btn)}
+.btn-yolk{background:var(--yolk);color:var(--ink);border:2px solid var(--ink);box-shadow:var(--shadow-btn)}
 .btn-ghost{
   background:var(--lilac);color:var(--ink);border-radius:var(--r-field);
-  height:auto;padding:12px 18px;font-size:var(--t-label);font-weight:var(--w-label);
+  height:auto;padding:12px 18px;font-size:var(--t-label);font-weight:var(--w-label);border:var(--line);box-shadow:0 3px 0 rgba(27,21,51,.08);
 }
-.btn:hover{transform:translateY(-1px)}
-.btn:active{transform:translateY(1px)}
-.btn:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
 .btn[disabled]{opacity:.5;pointer-events:none}
 
 .field{display:block}
