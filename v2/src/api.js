@@ -71,6 +71,12 @@ export const progressApi = {
   minutes: (minutes, mode = 'add') => api('/api/minutes', { method: 'POST', body: { minutes, mode } })
 };
 
+export const chapterApi = {
+  list: () => api('/api/chapters'),
+  save: (lessonId, { score, total, diamonds }) =>
+    api(`/api/chapters/${lessonId}/result`, { method: 'POST', body: { score, total, diamonds } })
+};
+
 export const aiApi = {
   ask: (question, lessonId) => api('/api/ai/ask', { method: 'POST', body: { question, lesson_id: lessonId } }),
   history: (lessonId) => api('/api/ai/history' + (lessonId ? `?lesson_id=${lessonId}` : ''))
