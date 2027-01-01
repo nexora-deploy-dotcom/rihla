@@ -1,5 +1,5 @@
-import { field, btn } from '../ui/primitives.js?v=69';
-import { authApi, session } from '../api.js?v=69';
+import { field, btn } from '../ui/primitives.js?v=70';
+import { authApi, session } from '../api.js?v=70';
 let mode = 'login', busy = false;
 export const render = () => `<main class="wrap"><section class="section">
   <div style="max-width:460px;margin-inline:auto">
