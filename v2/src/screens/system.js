@@ -1,5 +1,5 @@
 // صفحة /system — العقد البصري بين التوكنز والمكوّنات.
-import { card, btn, field, chip, steps, bar, ticket } from '../ui/primitives.js?v=69';
+import { card, btn, field, chip, steps, bar, ticket } from '../ui/primitives.js?v=70';
 
 const swatches = [
   ['--violet', 'خلفية الصفحة · خطوط الأمان · تعبئة التقدّم'],
