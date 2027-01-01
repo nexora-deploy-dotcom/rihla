@@ -1,7 +1,7 @@
-import { chip, ar, minutesLabel } from '../ui/primitives.js';
-import { character } from '../ui/characters.js';
-import { state, completeLesson, signedIn } from '../state.js';
-import { contentApi } from '../api.js';
+import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=11';
+import { character } from '../ui/characters.js?v=11';
+import { state, completeLesson, signedIn } from '../state.js?v=11';
+import { contentApi } from '../api.js?v=11';
 
 const blocks = (l) => Array.isArray(l?.body?.blocks) ? l.body.blocks
   : (Array.isArray(l?.body?.steps) ? l.body.steps : []);
@@ -10,13 +10,13 @@ const bubble = (b) => {
   const teacher = (b.speaker ? b.speaker === 'teacher' : b.who !== 'friend');
   return `<div class="dialog ${teacher ? 'teacher' : 'learner'}" data-state="${b.state || (teacher ? 'explain' : 'listen')}">
     ${character(teacher ? 'rafiq' : 'lloyd', b.state || (teacher ? 'explain' : 'listen'), 70)}
-    <div class="bubble ${teacher ? 'b-teacher' : 'b-learner'}">${b.text}</div>
+    <div class="bubble ${teacher ? 'b-teacher' : 'b-learner'}">${mix(b.text)}</div>
   </div>`;
 };
 
 const goals = (b) => `<section class="card goals">
   <div class="fine">${b.title || 'ما ستتعلمه في هذا الدرس'}</div>
-  <ul class="list" style="margin-top:14px">${(b.items || b.points || []).map(p => `<li><b>•</b><span>${p}</span></li>`).join('')}</ul>
+  <ul class="list" style="margin-top:14px">${(b.items || b.points || []).map(p => `<li><b>•</b><span>${mix(p)}</span></li>`).join('')}</ul>
 </section>`;
 
 const clean = (t) => String(t).replace(/^\s*[\(\[]?\s*[٠-٩0-9]{1,2}\s*[\)\]]\s*/, '');
@@ -24,7 +24,7 @@ const clean = (t) => String(t).replace(/^\s*[\(\[]?\s*[٠-٩0-9]{1,2}\s*[\)\]]\s
 const exercise = (b, i) => `<section class="card exercise" data-ex="${i}">
   <div class="exbar"><span class="exbadge">${ar(b.badge || i + 1)}</span><span class="exlabel">${b.title || 'هيا نجرّب!'}</span></div>
   <p class="sub" style="margin-top:14px;font-weight:700;color:var(--ink)">${b.task || b.instruction || 'جرّب كتابة الكود!'}</p>
-  ${(b.instructions || []).length ? `<ol class="instr" style="list-style-type:arabic-indic">${b.instructions.map(x => `<li>${clean(x)}</li>`).join('')}</ol>` : ''}
+  ${(b.instructions || []).length ? `<ol class="instr" style="list-style-type:arabic-indic">${b.instructions.map(x => `<li>${mix(clean(x))}</li>`).join('')}</ol>` : ''}
   ${(b.hints || []).length ? `<details class="hints"><summary>تلميحات</summary><ul class="list">${b.hints.map(h => `<li><b>•</b><span>${h}</span></li>`).join('')}</ul></details>` : ''}
   ${(b.sample || b.example) ? `<details class="hints"><summary>${(b.sample && b.sample.label) || 'مثال'}</summary><pre class="example">${String((b.sample && b.sample.code) || b.example).replace(/</g, '&lt;')}</pre></details>` : ''}
   <div class="editorwrap">
@@ -38,7 +38,7 @@ const exercise = (b, i) => `<section class="card exercise" data-ex="${i}">
   <pre class="out" data-empty="1">وحدة النتائج</pre>
 </section>`;
 
-const subheading = (b) => `<h3 class="subhead">${b.text}</h3>`;
+const subheading = (b) => `<h3 class="subhead">${mix(b.text)}</h3>`;
 
 const codeExample = (b) => `<section class="card">
   <div class="between"><div class="fine">${b.lang_label || b.lang || ''}</div></div>
