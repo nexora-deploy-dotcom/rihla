@@ -186,6 +186,7 @@ body{padding-bottom:84px}
 .grid-2{display:grid;gap:20px}
 @media (min-width:820px){.grid-2{grid-template-columns:1.15fr .85fr;align-items:start}}
 .grid-paths{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+@media (min-width:980px){.grid-paths{grid-template-columns:repeat(3,1fr)}}
 .pane{animation:paneIn var(--dur-pane) var(--ease-pane) both}
 @keyframes paneIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .choice{
@@ -473,6 +474,6 @@ h1,h2,h3,.hero-type,.path-title{font-weight:800;letter-spacing:-.01em}
 </nav></div>
 <script>if(location.hash&&location.hash!=='#/welcome'&&location.hash!=='#'){document.getElementById('app').innerHTML='';}</script>
 
-<script type="module" src="./src/main.js?v=60"></script>
+<script type="module" src="./src/main.js?v=61"></script>
 </body>
 </html>
