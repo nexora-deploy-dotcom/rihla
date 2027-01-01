@@ -1,41 +1,39 @@
-import { CSS, drawTickets } from './ui/primitives.js?v=17';
-import { topbar, nav } from './ui/shell.js?v=17';
-import { state, loadSession, loadContent } from './state.js?v=17';
-import { contentApi } from './api.js?v=17';
+import { CSS, drawTickets } from './ui/primitives.js?v=18';
+import { topbar, nav } from './ui/shell.js?v=18';
+import { state, loadSession, loadContent } from './state.js?v=18';
+import { contentApi } from './api.js?v=18';
 
-const BUILD = '17'; // يترفع مع كل نشر عشان كاش الموديولات
+const BUILD = '18'; // يترفع مع كل نشر عشان كاش الموديولات
 const style = document.createElement('style');
 style.textContent = CSS;
 document.head.appendChild(style);
 
 const SCREENS = ['welcome', 'auth', 'onboarding', 'dashboard', 'paths', 'lesson', 'exam', 'editor'];
 const mods = {};
-
-async function loadMods() {
-  await Promise.all(SCREENS.map(async (name) => {
-    mods[name] = await import(`./screens/${name}.js?v=${BUILD}`);
-  }));
+// تحميل الشاشة عند الحاجة بس — بدل تحميل ٨ شاشات قبل أول رسم
+async function mod(name) {
+  if (!mods[name]) mods[name] = await import(`./screens/${name}.js?v=${BUILD}`);
+  return mods[name];
 }
 
 function parse() {
   const raw = location.hash.replace(/^#\/?/, '') || 'welcome';
   const [name, ...rest] = raw.split('/');
-  return { name: mods[name] ? name : 'welcome', params: rest };
+  return { name: SCREENS.includes(name) ? name : 'welcome', params: rest };
 }
 
 async function render() {
   const app = document.getElementById('app');
   const { name, params } = parse();
-  const mod = mods[name];
-  if (mod.load) await mod.load(params);
-  app.innerHTML = topbar() + mod.render(params) + nav(name);
-  if (mod.mount) await mod.mount(app, params);
+  const m = await mod(name);
+  if (m.load) await m.load(params);
+  app.innerHTML = topbar() + m.render(params) + nav(name);
+  if (m.mount) await m.mount(app, params);
   drawTickets(app);
   window.scrollTo(0, 0);
 }
 
 async function boot() {
-  await loadMods();
   try { await loadSession(); } catch {}
   try {
     await loadContent();
