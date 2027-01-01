@@ -7,7 +7,7 @@ const blocks = (l) => Array.isArray(l?.body?.blocks) ? l.body.blocks
   : (Array.isArray(l?.body?.steps) ? l.body.steps : []);
 
 const bubble = (b) => {
-  const teacher = b.who !== 'friend';
+  const teacher = (b.speaker ? b.speaker === 'teacher' : b.who !== 'friend');
   return `<div class="dialog ${teacher ? 'teacher' : 'learner'}" data-state="${b.state || (teacher ? 'explain' : 'listen')}">
     ${character(teacher ? 'rafiq' : 'friend', b.state || (teacher ? 'explain' : 'listen'), 70)}
     <div class="bubble ${teacher ? 'b-teacher' : 'b-learner'}">${b.text}</div>
@@ -19,10 +19,12 @@ const goals = (b) => `<section class="card goals">
   <ul class="list" style="margin-top:14px">${(b.points || []).map(p => `<li><b>•</b><span>${p}</span></li>`).join('')}</ul>
 </section>`;
 
+const clean = (t) => String(t).replace(/^\s*[\(\[]?\s*[٠-٩0-9]{1,2}\s*[\)\]]\s*/, '');
+
 const exercise = (b, i) => `<section class="card exercise" data-ex="${i}">
   <div class="exbar"><span class="exbadge">${ar(b.badge || i + 1)}</span><span class="exlabel">${b.title || 'هيا نجرّب!'}</span></div>
   <p class="sub" style="margin-top:14px;font-weight:700;color:var(--ink)">${b.task || 'جرّب كتابة الكود!'}</p>
-  ${(b.instructions || []).length ? `<ol class="instr">${b.instructions.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}
+  ${(b.instructions || []).length ? `<ol class="instr">${b.instructions.map(x => `<li>${clean(x)}</li>`).join('')}</ol>` : ''}
   ${(b.hints || []).length ? `<details class="hints"><summary>تلميحات</summary><ul class="list">${b.hints.map(h => `<li><b>•</b><span>${h}</span></li>`).join('')}</ul></details>` : ''}
   ${b.example ? `<details class="hints"><summary>مثال</summary><pre class="example">${b.example.replace(/</g, '&lt;')}</pre></details>` : ''}
   <div class="editorwrap">
@@ -34,6 +36,25 @@ const exercise = (b, i) => `<section class="card exercise" data-ex="${i}">
     <button class="btn btn-ghost reset">أعد المحاولة</button>
   </div>
   <pre class="out" data-empty="1">وحدة النتائج</pre>
+</section>`;
+
+const subheading = (b) => `<h3 class="subhead">${b.text}</h3>`;
+
+const codeExample = (b) => `<section class="card">
+  <div class="between"><div class="fine">${b.lang_label || b.lang || ''}</div></div>
+  <div class="editorwrap ro">
+    ${b.numbered !== false ? `<pre class="gutter" aria-hidden="true">${(b.lines || []).map((_, n) => n + 1).join('\n')}</pre>` : ''}
+    <pre class="editor ro-code" dir="ltr">${(b.lines || []).join('\n').replace(/</g, '&lt;')}</pre>
+  </div>
+</section>`;
+
+const inlineQuestion = (b, i) => `<section class="card iq" data-iq="${i}">
+  ${b.story_frame ? `<div class="fine" style="color:var(--ink-2)">${b.story_frame}</div>` : ''}
+  <p class="sub" style="font-weight:700;color:var(--ink)">${b.prompt}</p>
+  <div class="stack" style="gap:10px;margin-top:12px">
+    ${(b.choices || []).map((c, ci) => `<label class="iqchoice"><input type="radio" name="iq${i}" data-c="${ci}" /><span>${c.text}</span></label>`).join('')}
+  </div>
+  <div class="out iqout" style="display:none"></div>
 </section>`;
 
 const imageBlock = (b) => `<section class="card">
@@ -59,22 +80,33 @@ export const render = () => {
       <div class="fine">مفيش درس مفتوح</div><h3 style="margin-top:10px">اختار مسارك الأول</h3>
       <div style="margin-top:20px"><a class="btn btn-primary" href="#/paths" style="width:100%">شوف المسارات</a></div></div></section></main>`;
   const bs = blocks(l);
+  const sibs = state.chapterLessons || [];
+  const at = sibs.findIndex(x => x.id === l.id);
+  const prev = at > 0 ? sibs[at - 1] : null;
+  const next = at >= 0 && at < sibs.length - 1 ? sibs[at + 1] : null;
   if (!bs.length) return `<main class="wrap"><section class="section"><div class="card" style="text-align:center;max-width:520px;margin-inline:auto">
       <div class="fine">${l.title}</div><h3 style="margin-top:10px">الدرس لسه بيتجهّز</h3>
       <div style="margin-top:20px"><a class="btn btn-primary" href="#/paths" style="width:100%">رجوع للمسارات</a></div></div></section></main>`;
   return `<main class="wrap"><section class="section lecture">
     <div class="between"><div class="fine">${l.title}</div><div class="row" style="gap:10px">${chip(minutesLabel(l.minutes))}</div></div>
     <div class="stack" style="gap:18px;margin-top:20px">
-      ${bs.map((b, i) => b.kind === 'goals' ? goals(b)
-        : b.kind === 'dialogue' ? bubble(b)
-        : b.kind === 'exercise' ? exercise(b, i)
-        : b.kind === 'image' ? imageBlock(b)
-        : b.kind === 'checklist' ? checklist(b)
-        : '').join('')}
+      ${bs.map((b, i) => {
+        const t = b.type || b.kind;
+        return t === 'objectives' || t === 'goals' ? goals(b)
+          : t === 'dialogue' ? bubble(b)
+          : t === 'exercise' ? exercise(b, i)
+          : t === 'subheading' ? subheading(b)
+          : t === 'code_example' ? codeExample(b)
+          : t === 'inline_question' ? inlineQuestion(b, i)
+          : t === 'figure' || t === 'image' ? imageBlock(b)
+          : t === 'checklist' ? checklist(b)
+          : '';
+      }).join('')}
     </div>
     <div class="row" style="gap:12px;margin-top:24px;flex-wrap:wrap">
-      <a class="btn btn-ghost" href="#/paths">العودة إلى الدروس</a>
-      <a class="btn btn-primary" href="#/exam" style="flex:1">الانتقال إلى اختبار الفصل</a>
+      ${prev ? `<a class="btn btn-ghost" href="#/lesson/${prev.id}">الدرس السابق</a>` : `<a class="btn btn-ghost" href="#/paths">كل المسارات</a>`}
+      ${next ? `<a class="btn btn-primary" href="#/lesson/${next.id}" style="flex:1">الدرس التالي</a>`
+             : `<a class="btn btn-primary" href="#/exam" style="flex:1">اختبار الفصل</a>`}
     </div>
   </section></main>`;
 };
@@ -84,6 +116,12 @@ export const load = async (params) => {
   try {
     state.lesson = id ? (await contentApi.lesson(id)).lesson : (state.lessons || [])[0] || null;
   } catch { state.lesson = null; }
+  if (state.lesson) {
+    try {
+      const { lessons } = await contentApi.lessons(state.lesson.path_id);
+      state.chapterLessons = lessons;
+    } catch { state.chapterLessons = []; }
+  }
 };
 
 export const mount = (root) => bind(root);
@@ -99,6 +137,12 @@ function bind(root) {
       const fake = { log: (...a) => logs.push(a.map(String).join(' ')) };
       const lang = ta.dataset.lang;
       try {
+        if (lang === 'html') {
+          out.className = 'out ok';
+          out.textContent = '';
+          out.insertAdjacentHTML('beforeend', `<iframe class="preview" sandbox="allow-same-origin" srcdoc="${ta.value.replace(/"/g, '&quot;')}"></iframe>`);
+          return;
+        }
         if (lang === 'python') {
           out.className = 'out';
           out.textContent = 'محرر بايثون محتاج مشغّل — هيتوصل في مرحلة التشغيل البعيد. الكود اتسجّل.';
