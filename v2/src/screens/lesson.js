@@ -246,6 +246,25 @@ function bind(root) {
       } catch (e) { out.className = 'out err'; out.textContent = 'خطأ: ' + e.message; }
     };
   });
+  // سؤال داخل الدرس: بيصحح ويشرح
+  root.querySelectorAll('.iq').forEach(card => {
+    const idx = Number(card.dataset.iq);
+    const block = (blocks(state.lesson) || [])[idx] || {};
+    const out = card.querySelector('.iqout');
+    card.querySelectorAll('.iqchoice input').forEach(inp => {
+      inp.onchange = () => {
+        const ci = Number(inp.dataset.c);
+        const ch = (block.choices || [])[ci] || {};
+        const ok = ch.correct === true;
+        out.style.display = 'block';
+        out.className = 'out iqout ' + (ok ? 'ok' : 'err');
+        out.textContent = ok
+          ? 'صح — ' + (ch.why || 'الإجابة صحيحة.')
+          : 'مش صح. فكّر تاني: ' + (ch.why || 'راجع الشرح فوق.');
+      };
+    });
+  });
+
   const check = root.querySelector('[data-check]');
   if (check) {
     const boxes = [...check.querySelectorAll('input[type=checkbox]')];
