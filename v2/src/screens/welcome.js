@@ -1,8 +1,7 @@
-import { btn, ticket } from '../ui/primitives.js';
+import { btn, ticket } from '../ui/primitives.js?v=37';
 export const render = () => `
 <main class="wrap">
   <section class="section" style="position:relative;overflow:hidden">
-    <div class="ghost-word" style="position:absolute;inset-inline-start:-10px;top:0">RIHLA</div>
     <div style="position:relative;max-width:24ch">
       <div class="fine">منصة عربية · تعلّم بالكود</div>
       <h1 class="hero-type" style="margin-top:22px">اتعلّم<br/>بالعربي</h1>
