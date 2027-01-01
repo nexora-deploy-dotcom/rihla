@@ -1,9 +1,9 @@
 const iso = s => /[\u0600-\u06FF]/.test(String(s)) ? `<bdi>${s}</bdi>` : `<bdi dir="ltr">${s}</bdi>`;
-import { ar, chip, mix } from '../ui/primitives.js?v=14';
-import { chapterApi } from '../api.js?v=14';
-import { signedIn } from '../state.js?v=14';
-import { character } from '../ui/characters.js?v=14';
-import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js?v=14';
+import { ar, chip, mix } from '../ui/primitives.js?v=15';
+import { chapterApi } from '../api.js?v=15';
+import { signedIn } from '../state.js?v=15';
+import { character } from '../ui/characters.js?v=15';
+import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js?v=15';
 
 // ٨ أسئلة: تبديل ثابت choice / description — ٤ اختياري + ٤ كود
 const QS = [
@@ -110,7 +110,7 @@ export const render = (params) => {
           <tr><th>الأسئلة</th><td>${ar(total)} أسئلة (${ar(4)} اختياري · ${ar(4)} كود)</td></tr>
           <tr><th>درجة النجاح</th><td>${ar(7)} من ${ar(8)} أو أكتر</td></tr>
           <tr><th>المحاولات</th><td>مفتوحة — أفضل نتيجة بتتحفظ</td></tr>
-          ${best ? `<tr><th>أفضل نتيجة</th><td>${ar(best.best_score)} من ${ar(best.total)} · ${ar(best.diamonds)} ماسات · ${ar(best.attempts)} محاولة</td></tr>` : ''}
+          ${best ? `<tr><th>أفضل نتيجة</th><td>${ar(best.best_score)} من ${ar(best.total)}، ${ar(best.diamonds)} ماسات، ${ar(best.attempts)} محاولة</td></tr>` : ''}
           <tr><th>الشرح</th><td>بعد النتيجة لكل سؤال</td></tr>
         </table>
         <p class="sub" style="margin-top:14px">لو جالك RETRY مش بتقدر تنتقل للفصل اللي بعده.</p>
