@@ -6,3 +6,5 @@ workers_dev = true
 
 [ai]
 binding = "AI"
+
+# أول build: تشغيل النشر التلقائي من GitHub
