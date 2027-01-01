@@ -1,6 +1,6 @@
 // محرر الدروس — تعديل العنوان والدقايق وبلوكات الدرس من غير كود.
 // الحفظ بيستخدم PATCH /api/lessons/:id (متاح للأدوار الإدارية بس).
-import { chip, ar, mix } from '../ui/primitives.js';
+import { chip, ar, mix } from '../ui/primitives.js?v=48';
 import { character } from '../ui/characters.js';
 import { session } from '../api.js';
 import { contentApi } from '../api.js';
@@ -153,7 +153,7 @@ function picker() {
     <div class="fine">محرر الدروس</div>
     <h1 class="section-type" style="margin-top:10px">اختار درس تعدّله</h1>
     <p class="sub" style="margin-top:10px">كل تعديل بيتحفظ في الداتابيز على طول، والمنصة بتقرأ من نفس المكان.</p>
-    ${rows || '<section class="card" style="margin-top:16px"><p class="sub">مفيش مسارات بعد.</p></section>'}
+    ${rows || `<section class="card" style="margin-top:16px"><p class="sub">${session.token ? (isAdmin() ? 'بنجهّز المسارات…' : 'الحساب ده مش أدمن — المحرر للأدمن والمعلّم بس.') : 'سجّل دخول بحساب أدمن عشان تعدّل الدروس.'}</p></section>`}
   </section></main>`;
 }
 
@@ -402,10 +402,7 @@ export const mount = (root, params) => {
           return Promise.all(paths.map(p => contentApi.lessons(p.id, { all: true })
             .then(lr => { p.lessons = lr.lessons || []; }).catch(() => { p.lessons = []; })));
         })
-        .then(() => {
-          const main = root.querySelector('main');
-          if (main) main.outerHTML = picker();
-        })
+        .then(() => rerender(root, params))
         .catch(() => {});
     }
     return;
