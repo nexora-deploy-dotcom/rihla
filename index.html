@@ -291,8 +291,8 @@ function celebrate(){
 
 /* ---------------- views ---------------- */
 function viewHome(){
-  const pct = Math.round(S.todayMin/S.goalMin*100);
-  const ring = 326 - 326*Math.min(1,pct/100);
+  const pct = Math.min(100, Math.round(S.todayMin/S.goalMin*100));
+  const ring = 326 - 326*(pct/100);
   const weak = [...S.skills].sort((a,b)=>a.v-b.v)[0];
   return `
   <div class="between" style="align-items:flex-start">
@@ -337,7 +337,7 @@ function viewHome(){
             <b class="num" style="color:rgb(var(--ink))">${S.todayMin}</b> من <b class="num">${S.goalMin}</b> دقيقة
           </div>
           <p class="faint" style="font-size:12.5px;margin-top:6px;max-width:210px">
-            باقي ${Math.max(0,S.goalMin-S.todayMin)} دقيقة وتحافظ على سلسلة ${S.streak} يوم 🔥
+            ${S.todayMin >= S.goalMin ? 'خلصت هدف النهاردة ✅ حافظ على السلسلة بكرة' : `باقي ${S.goalMin-S.todayMin} دقيقة وتحافظ على سلسلة ${S.streak} يوم 🔥`}
           </p>
           <button class="btn btn-ghost" style="height:38px;font-size:13px;margin-top:10px" id="addMin">سجّل ١٠ دقايق</button>
         </div>
