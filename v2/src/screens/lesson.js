@@ -231,8 +231,7 @@ function bind(root) {
           return;
         }
         if (lang === 'python') {
-          out.className = 'out';
-          out.textContent = 'محرر بايثون محتاج مشغّل — هيتوصل في مرحلة التشغيل البعيد. الكود اتسجّل.';
+          runPython(ta.value, out, card.querySelector('.run'));
           return;
         }
         new Function('console', ta.value)(fake);
@@ -280,5 +279,55 @@ function bind(root) {
       if (signedIn() && state.lesson) { try { await completeLesson(state.lesson.id, { step: blocks(state.lesson).length, score: 100 }); } catch {} }
       location.hash = '#/exam';
     };
+  }
+}
+
+// ---------- مشغّل بايثون (Pyodide) — بيتحمّل أول مرة بس وبعدها بيفضل جاهز ----------
+const PY_BASE = 'https://cdn.jsdelivr.net/pyodide/v0.28.0/full/';
+let pyPromise = null;
+
+function loadPyodideOnce() {
+  if (!pyPromise) {
+    pyPromise = import(`${PY_BASE}pyodide.mjs`)
+      .then((m) => m.loadPyodide({ indexURL: PY_BASE }))
+      .catch((e) => { pyPromise = null; throw e; });
+  }
+  return pyPromise;
+}
+
+const PY_WRAP = `
+import sys, io, traceback
+_buf = io.StringIO()
+_old = sys.stdout
+sys.stdout = _buf
+try:
+    exec(compile(__user_code, '<exercise>', 'exec'), {'__name__': '__main__'})
+except Exception:
+    _tb = traceback.format_exc().strip().splitlines()
+    print('خطأ: ' + (_tb[-1] if _tb else 'مشكلة في الكود'))
+finally:
+    sys.stdout = _old
+_buf.getvalue()
+`;
+
+async function runPython(code, out, btn) {
+  out.className = 'out';
+  out.textContent = pyPromise ? 'بشغّل الكود…' : 'بجهّز مشغّل بايثون… أول مرة بس، وبعدها بيفضل جاهز.';
+  if (btn) btn.disabled = true;
+  const t0 = performance.now();
+  try {
+    const py = await loadPyodideOnce();
+    out.textContent = 'بشغّل الكود…';
+    py.globals.set('__user_code', code);
+    const res = String(py.runPython(PY_WRAP) || '').trim();
+    const bad = res.startsWith('خطأ:');
+    out.className = bad ? 'out err' : 'out ok';
+    out.textContent = res || '(مفيش مخرجات — جرّب تطبع حاجة بـ print)';
+    out.dataset.ms = String(Math.round(performance.now() - t0));
+  } catch (e) {
+    out.className = 'out err';
+    out.textContent = 'مش قادر أشغّل مشغّل بايثون دلوقتي (محتاج إنترنت أول مرة). جرّب تاني بعد شوية.';
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
