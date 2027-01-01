@@ -1,5 +1,5 @@
 const iso = s => /[\u0600-\u06FF]/.test(String(s)) ? `<bdi>${s}</bdi>` : `<bdi dir="ltr">${s}</bdi>`;
-import { ar, chip, mix } from '../ui/primitives.js';
+import { ar, chip, mix } from '../ui/primitives.js?v=48';
 import { chapterApi } from '../api.js';
 import { signedIn } from '../state.js';
 import { character } from '../ui/characters.js';
@@ -107,7 +107,7 @@ export const render = (params) => {
       <div class="card">
         <h3>قبل ما تبدأ</h3>
         <table class="table">
-          <tr><th>الأسئلة</th><td>${ar(total)} أسئلة (${ar(4)} اختياري · ${ar(4)} كود)</td></tr>
+          <tr><th>الأسئلة</th><td>${ar(total)} أسئلة: ${ar(4)} اختياري و${ar(4)} كود</td></tr>
           <tr><th>درجة النجاح</th><td>${ar(7)} من ${ar(8)} أو أكتر</td></tr>
           <tr><th>المحاولات</th><td>مفتوحة — أفضل نتيجة بتتحفظ</td></tr>
           ${best ? `<tr><th>أفضل نتيجة</th><td>${ar(best.best_score)} من ${ar(best.total)}، ${ar(best.diamonds)} ماسات، ${ar(best.attempts)} محاولة</td></tr>` : ''}
