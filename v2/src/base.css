@@ -198,3 +198,24 @@ body{padding-bottom:84px}
 .code-card .k{color:#B79CFF}
 .code-card .s{color:#8FE3C4}
 .hero-boy{position:absolute;inset-inline-start:-6px;bottom:-14px;width:88px;height:88px;filter:drop-shadow(0 6px 14px rgba(27,21,51,.12))}
+
+/* ---------- لغة نيو-بروتاليست: ظل صلب، حدود سميكة، ورق ---------- */
+body{background:var(--bg)}
+.ghost-word{position:absolute;inset-inline-start:-2%;top:-6%;font-size:clamp(96px,26vw,260px);font-weight:900;
+  line-height:.8;color:rgba(29,10,77,.05);pointer-events:none;user-select:none;z-index:0}
+.card,.choice,.ticket,.path-card,.panel,.chapters,.list li{background:var(--paper)}
+.card,.choice,.path-card,.panel{border:var(--line-strong) !important;box-shadow:var(--shadow-card) !important}
+.btn-primary,.btn-yolk{border:2px solid var(--ink) !important;box-shadow:var(--shadow-btn) !important}
+.btn-ghost{border:2px solid var(--ink) !important;box-shadow:0 3px 0 rgba(29,10,77,.35) !important}
+.step{border:2px solid var(--ink) !important;box-shadow:0 3px 0 rgba(29,10,77,.30)}
+.chip{border:2px solid var(--ink) !important;font-weight:800}
+.ticket{border:var(--line-strong) !important;box-shadow:var(--shadow-card) !important}
+.ticket::before{height:8px;background:var(--violet)}
+.ticket::after{content:"";position:absolute;inset-inline:16px;bottom:56px;border-top:2px dashed rgba(29,10,77,.28)}
+.field input,.editor,.out{border:2px solid rgba(29,10,77,.28) !important;box-shadow:inset 0 2px 0 rgba(29,10,77,.06)}
+h1,h2,h3,.hero-type,.path-title{font-weight:900 !important;letter-spacing:-.015em}
+.topbar{border-bottom:var(--line) !important}
+.card,.choice,.ticket,.path-card,.panel{border-width:2px !important;box-shadow:var(--shadow-card) !important}
+h1,h2,h3,.hero-type,.path-title{font-weight:800;letter-spacing:-.01em}
+.btn{font-weight:800 !important;letter-spacing:0}
+.chip{border:var(--line);font-weight:800}
