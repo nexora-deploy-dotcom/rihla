@@ -1,19 +1,27 @@
-import { state } from '../state.js?v=22';
-import { chip, ar, lessonsLabel } from '../ui/primitives.js?v=22';
+import { state } from '../state.js?v=37';
+import { chip, ar, lessonsLabel } from '../ui/primitives.js?v=37';
+// أيقونة المسار: مربع ملوّن بلون المسار + الحروف الأولى — بدل كارت نص بس
+const ICON = { python: 'Py', javascript: 'JS', html: '<>', css: '#', cpp: 'C++' };
+const iconTile = (id, tint) => `<span style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  background:rgba(${tint || '108 60 224'} / .12);color:rgb(${tint || '108 60 224'});
+  font-family:var(--font-mono);font-size:17px;font-weight:700;flex:0 0 auto">${ICON[id] || id.slice(0, 2).toUpperCase()}</span>`;
+
 export const render = () => `
 <main class="wrap"><section class="section">
   <div class="between"><h1 class="section-type">المسارات</h1>${chip(`${ar((state.paths || []).length)} مسارات`)}</div>
-  <div class="grid-paths" style="margin-top:24px">
+  <div class="grid-paths" style="margin-top:28px;gap:16px">
     ${(state.paths || []).map(p => {
       const locked = !p.first;
-      return `<a class="card" href="${locked ? '#/paths' : `#/lesson/${p.first}`}" style="display:block;${locked ? 'opacity:.65' : ''}">
-        <div class="row" style="justify-content:space-between">
-          <span class="mono" style="font-size:13px;color:var(--ink-2)">${p.id.toUpperCase()}</span>
-          ${locked ? chip('قريبًا') : chip(lessonsLabel(p.lessons), 'lilac')}
+      return `<a class="card" href="${locked ? '#/paths' : `#/lesson/${p.first}`}" style="display:flex;gap:16px;align-items:flex-start;${locked ? 'opacity:.65' : ''}">
+        ${iconTile(p.id, p.tint)}
+        <div style="flex:1;min-width:0">
+          <div class="row" style="justify-content:space-between;gap:8px">
+            <h3 style="font-size:21px">${p.name}</h3>
+            ${locked ? chip('قريبًا') : chip(lessonsLabel(p.lessons), 'lilac')}
+          </div>
+          <p class="sub" style="margin-top:6px">${p.subtitle || ''}</p>
+          <div class="fine" style="margin-top:14px;color:var(--violet)">${locked ? 'الدروس بتتجهّز' : 'افتح المسار ←'}</div>
         </div>
-        <h3 style="margin-top:14px">${p.name}</h3>
-        <p class="sub">${p.subtitle || ''}</p>
-        <div class="fine" style="margin-top:18px;color:var(--ink-2)">${locked ? 'الدروس بتتجهّز' : 'افتح المسار ←'}</div>
       </a>`;
     }).join('')}
   </div>
