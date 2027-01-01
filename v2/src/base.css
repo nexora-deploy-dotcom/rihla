@@ -1,0 +1,60 @@
+/* رحلة — الأساس: reset + تايبوغرافي + تخطيط. كله من التوكنز. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--violet);
+  color:var(--paper);
+  font-family:var(--font-ar);
+  font-size:var(--t-body);
+  line-height:var(--lh-body);
+  font-weight:var(--w-body);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+/* العربي بيتجاهل محور العرض، والـtracking السالب بيقطّع الوصلات — فبنصفّرهم */
+:lang(ar),body{font-stretch:normal;letter-spacing:0}
+.latin,[dir="ltr"],code,kbd,samp,.mono{
+  font-family:var(--font-latin);
+  font-stretch:var(--wd-h);
+  direction:ltr;
+  unicode-bidi:isolate;
+}
+code,kbd,samp,.mono{font-family:var(--font-mono);font-stretch:normal}
+h1,h2,h3,h4,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+
+.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+.stack{display:flex;flex-direction:column;gap:24px}
+.row{display:flex;align-items:center;gap:12px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+.hero-type{
+  font-size:var(--t-hero);line-height:var(--lh-hero);font-weight:var(--w-hero);
+  letter-spacing:0;font-stretch:normal;
+}
+.hero-type.latin{
+  font-family:var(--font-latin);font-stretch:var(--wd-hero);
+  letter-spacing:var(--ls-hero);line-height:.86;
+}
+.section-type{font-size:var(--t-h);line-height:var(--lh-h);font-weight:var(--w-h);letter-spacing:var(--ls-h)}
+.cta-type{font-size:var(--t-cta);font-weight:var(--w-btn)}
+.body-type{font-size:var(--t-body);line-height:var(--lh-body);font-weight:var(--w-body)}
+.fine{
+  font-size:var(--t-fine);font-weight:var(--w-fine);letter-spacing:var(--ls-fine);
+  text-transform:uppercase;
+}
+.ghost-word{
+  font-family:var(--font-latin);font-stretch:var(--wd-hero);
+  font-size:clamp(88px,17vw,210px);line-height:.8;font-weight:900;
+  color:var(--violet-hi);letter-spacing:-.04em;user-select:none;pointer-events:none;
+  opacity:.85;
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+
+.swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+@media (max-width:640px){.swatch-grid{grid-template-columns:1fr}}
