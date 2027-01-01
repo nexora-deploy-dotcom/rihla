@@ -1,6 +1,6 @@
-import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js?v=40';
-import { state, todayMinutes } from '../state.js?v=40';
-import { session, contentApi } from '../api.js?v=40';
+import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js';
+import { state, todayMinutes } from '../state.js';
+import { session, contentApi } from '../api.js';
 
 // المسار اللي الطالب اختاره في الـonboarding (لو مفيش، JavaScript افتراضي)
 const chosenPath = () => {
