@@ -577,7 +577,11 @@ function render(route='home'){
 function afterHome(){
   document.querySelectorAll('[data-count]').forEach(el=>countUp(el, Number(el.dataset.count)));
   setTimeout(()=>{ const b=$('#resumeBar'); if(b) b.style.width='45%'; },80);
-  countUp($('#goalPct'), pct, 1100);
+  const gp = $('#goalPct');
+  const gpPct = Math.min(100, Math.round(S.todayMin/S.goalMin*100));
+  if(gp) countUp(gp, gpPct, 1100);
+  const rv = $('#ringVal');
+  if(rv) setTimeout(()=>{ rv.style.strokeDashoffset = String(326 - 326*(gpPct/100)); }, 80);
   document.querySelectorAll('.skill .track>i').forEach((i,k)=>setTimeout(()=>i.style.width=i.dataset.w+'%',120+k*80));
   document.querySelectorAll('#week .d i').forEach((i,k)=>setTimeout(()=>i.style.height=i.dataset.h+'%',120+k*50));
   const add = $('#addMin');
