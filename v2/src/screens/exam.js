@@ -1,7 +1,7 @@
 const iso = s => /[\u0600-\u06FF]/.test(String(s)) ? `<bdi>${s}</bdi>` : `<bdi dir="ltr">${s}</bdi>`;
-import { ar, chip } from '../ui/primitives.js';
-import { character } from '../ui/characters.js';
-import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js';
+import { ar, chip, mix } from '../ui/primitives.js?v=11';
+import { character } from '../ui/characters.js?v=11';
+import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js?v=11';
 
 // ٨ أسئلة: تبديل ثابت choice / description — ٤ اختياري + ٤ كود
 const QS = [
@@ -107,15 +107,15 @@ export const render = () => {
           return `<div class="card">
             <div class="between"><div class="fine">سؤال ${ar(q.seq)} · ${q.type === 'choice' ? 'اختياري' : 'كود'}</div>
               <span class="chip ${r.correct ? 'yolk' : ''}">${r.correct ? 'صح' : 'غلط'}</span></div>
-            <p class="sub" style="color:var(--ink);font-weight:700">${q.content}</p>
+            <p class="sub" style="color:var(--ink);font-weight:700">${mix(q.content)}</p>
             ${q.type === 'choice'
-              ? `<ul class="list" style="margin-top:10px">${q.choices.map(c => `<li><b>${c.correct ? '✓' : '✗'}</b><span>${iso(c.content)} — ${c.why}</span></li>`).join('')}</ul>`
+              ? `<ul class="list" style="margin-top:10px">${q.choices.map(c => `<li><b>${c.correct ? '✓' : '✗'}</b><span>${mix(c.content)} — ${mix(c.why)}</span></li>`).join('')}</ul>`
               : `<div class="beforeafter" style="margin-top:10px">
                    <div><div class="fine" style="color:var(--ink-2)">كودك</div><pre class="example">${(r.answer || '').replace(/</g, '&lt;')}</pre></div>
                    <div><div class="fine" style="color:var(--ink-2)">كود الحل</div><pre class="example">${q.model.replace(/</g, '&lt;')}</pre></div>
                  </div>
                  <p class="sub" style="margin-top:8px">المخرجات المتوقعة: <span class="mono">${q.expected.replace(/\n/g, ' / ')}</span></p>`}
-            <p class="sub" style="margin-top:10px">${q.explanation}</p>
+            <p class="sub" style="margin-top:10px">${mix(q.explanation)}</p>
             <div class="fine" style="margin-top:10px;color:var(--ink-2)">مراجعة: ${q.lecture}</div>
           </div>`;
         }).join('')}
@@ -126,9 +126,9 @@ export const render = () => {
   return shell(`
     <div class="between"><div class="fine">سؤال ${ar(i + 1)} من ${ar(total)}</div>${chip(q.type === 'choice' ? 'اختياري' : 'كود')}</div>
     <div class="card" style="margin-top:16px">
-      <h3>${q.content}</h3>
+      <h3>${mix(q.content)}</h3>
       ${q.type === 'choice'
-        ? `<div class="stack" style="gap:10px;margin-top:16px">${q.choices.map(c => `<button class="choice" data-c="${c.id}">${iso(c.content)}</button>`).join('')}</div>`
+        ? `<div class="stack" style="gap:10px;margin-top:16px">${q.choices.map(c => `<button class="choice" data-c="${c.id}"><span class="dot" aria-hidden="true"></span>${mix(c.content)}</button>`).join('')}</div>`
         : `<div class="editorwrap" style="margin-top:16px"><textarea class="editor" id="ans" spellcheck="false"></textarea></div>
            <div class="row" style="gap:12px;margin-top:14px"><button class="btn btn-yolk" id="run">تشغيل الكود</button></div>
            <pre class="out" id="out">وحدة النتائج</pre>`}
