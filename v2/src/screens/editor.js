@@ -1,9 +1,9 @@
 // محرر الدروس — تعديل العنوان والدقايق وبلوكات الدرس من غير كود.
 // الحفظ بيستخدم PATCH /api/lessons/:id (متاح للأدوار الإدارية بس).
-import { chip, ar, mix } from '../ui/primitives.js?v=32';
-import { character } from '../ui/characters.js?v=32';
-import { session } from '../api.js?v=32';
-import { contentApi } from '../api.js?v=32';
+import { chip, ar, mix } from '../ui/primitives.js?v=33';
+import { character } from '../ui/characters.js?v=33';
+import { session } from '../api.js?v=33';
+import { contentApi } from '../api.js?v=33';
 
 const TYPES = [
   ['dialogue', 'حوار'],
@@ -22,7 +22,7 @@ let paths = [];        // للاختيار
 let status = '';       // '' | 'saving' | 'saved' | 'error'
 let errorText = '';
 let preview = false;
-let savedJson = '';    // آخر حالة محفوظة — للمقارنة
+let touched = false;   // فيه تعديل من المستخدم من آخر تحميل/حفظ
 let undo = null;       // آخر خطوة (حذف/ترتيب) للتراجع
 let guardsOn = false;  // حماية من الخروج بتغييرات مش محفوظة
 
@@ -205,7 +205,9 @@ export const render = () => {
 const snapshot = () => (draft ? JSON.stringify({
   title: draft.title, minutes: Number(draft.minutes) || 0, blocks: draft.blocks.map(b => toContent(canon(b)))
 }) : '');
-const isDirty = () => !!draft && snapshot() !== savedJson;
+// «متغيّر» = المستخدم عدّل حاجة فعليًا من آخر تحميل/حفظ. علم صريح بدل مقارنة JSON
+// (المقارنة كانت بتطلع كدابة بعد قراءة القيم من الحقول).
+const isDirty = () => touched;
 
 // تحقق قبل الحفظ: أخطاء واضحة بالعربي بدل ما يتحفظ درس مكسور
 function validate() {
@@ -278,7 +280,7 @@ export const load = async (params) => {
       minutes: l.minutes || 8,
       blocks: (Array.isArray(l.body && l.body.blocks) ? l.body.blocks : []).map(b => canon({ ...b }))
     };
-    savedJson = snapshot();
+    touched = false;
     undo = null;
   } catch (e) {
     draft = null;
@@ -312,7 +314,7 @@ const bind = (root, params) => {
 
   root.addEventListener('input', (e) => {
     const t = e.target;
-    if (t.matches('[data-f]')) { sync(t); clearError(); refreshHeader(); }
+    if (t.matches('[data-f]')) { sync(t); touched = true; clearError(); refreshHeader(); }
   });
 
   root.addEventListener('change', (e) => {
@@ -322,16 +324,18 @@ const bind = (root, params) => {
     const f = t.getAttribute('data-f');
     if (bi >= 0 && f === 'type') {
       draft.blocks[bi] = newBlock(t.value);
+      touched = true;
       rerender(root, params);
       return;
     }
-    sync(t);
+    sync(t); touched = true; refreshHeader();
   });
 
   root.addEventListener('click', async (e) => {
     const add = e.target.closest('[data-add]');
     if (add) {
       draft.blocks.push(newBlock(add.getAttribute('data-add')));
+      touched = true;
       rerender(root, params);
       return;
     }
@@ -340,6 +344,7 @@ const bind = (root, params) => {
       const bi = Number(act.getAttribute('data-bi'));
       const a = act.getAttribute('data-act');
       undo = { blocks: JSON.parse(JSON.stringify(draft.blocks)) };
+      touched = true;
       if (a === 'del') draft.blocks.splice(bi, 1);
       if (a === 'up' && bi > 0) [draft.blocks[bi - 1], draft.blocks[bi]] = [draft.blocks[bi], draft.blocks[bi - 1]];
       if (a === 'down' && bi < draft.blocks.length - 1) [draft.blocks[bi + 1], draft.blocks[bi]] = [draft.blocks[bi], draft.blocks[bi + 1]];
@@ -347,7 +352,7 @@ const bind = (root, params) => {
       return;
     }
     if (e.target.closest('#undo')) {
-      if (undo) { draft.blocks = undo.blocks; undo = null; rerender(root, params); }
+      if (undo) { draft.blocks = undo.blocks; undo = null; touched = true; rerender(root, params); }
       return;
     }
     if (e.target.closest('#togglePreview')) {
@@ -377,7 +382,7 @@ const bind = (root, params) => {
         const body = { blocks: draft.blocks.map(b => toContent(canon(b))) };
         await contentApi.updateLesson(draft.id, { title: draft.title, minutes: Number(draft.minutes) || 8, body });
         status = 'saved';
-        savedJson = snapshot();
+        touched = false;
         undo = null;
       } catch (err) {
         status = 'error';
