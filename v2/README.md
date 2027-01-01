@@ -34,17 +34,40 @@ v2/
       primitives.js     مكوّنات HTML صغيرة + CSS المكوّنات + mix() لعزل النص اللاتيني
       shell.js          التوب بار + الناڤ بار السفلي
       characters.js     الشخصية: خريطة AVATARS (مسار صورة) + character()
-    screens/            شاشة لكل ملف: welcome, auth, onboarding, dashboard, paths, lesson, exam, editor
+    screens/            شاشة لكل ملف: welcome, auth, onboarding, dashboard, paths, lesson, exam, editor, system
   scripts/
     inline-css.mjs      يضمّن tokens + base + مكوّنات primitives جوه <head> (يمنع layout shift)
-    bump.mjs <n>        يزوّد رقم ?v=N على index.html وكل import نسبي
+    bump.mjs <n>        يزوّد ?v=N على index.html + BUILD في main.js (الـimports الداخلية بلا نسخة عن قصد)
 worker.js               كود الـWorker (على جذر الريبو، بيتنشر تلقائيًا من Workers Builds)
 wrangler.toml           إعداد الـWorker (name + main + compatibility_date + [ai])
 ```
 
 **قاعدتان تحكمان المشروع:**
 1. مفيش لون ولا مقاس مكتوب جوّا أي مكوّن — كله من `tokens.css`.
-2. أي نص لاتيني أو كود جوه جملة عربية بيتعزل بـ`<bdi dir="ltr">` عن طريق `mix()` في `primitives.js` — مش إصلاح حالة بحالة.
+2. أي نص لاتيني أو كود جوه جملة عربية بيتعزل بـ`<bdi dir="ltr">` عن طريق `mix()` في `primitives.js` — مش إصلاح حالة بحالة. الأداة بتعزل المصطلح المركّب كوحدة واحدة (`justify-content` مش `justify` و`content`).
+
+## 2.1 لغة التصميم (نيو-بروتاليست ورقي)
+
+اللغة مأخوذة من مرجع المستخدم البصري، وكلها متحوّلة لتوكنز:
+
+| التوكن | القيمة | الاستخدام |
+|---|---|---|
+| `--violet` | `#7438FF` | الأساسي: أزرار، تمييز، شريط التذكرة |
+| `--paper` | `#FFFAF0` | أسطح الكروت (ورق دافي مش أبيض) |
+| `--bg` | `#F2EBFF` | خلفية الصفحة |
+| `--ink` | `#1D0A4D` | النص وكل الحدود والظلال |
+| `--yolk` | `#FFC400` | الزرار الأساسي (CTA) |
+| `--lilac` | `#E3D8FF` | خلفيات خفيفة وشيبس |
+| `--line` | `2px solid rgba(29,10,77,.28)` | حدود الحقول |
+| `--line-strong` | `3px solid #1D0A4D` | حدود الكروت والأزرار |
+| `--shadow-btn` | `0 4px 0 #1D0A4D` | ظل صلب تحت كل زرار |
+| `--shadow-card` | `0 5px 0 rgba(29,10,77,.22)` + ظل ناعم | ظل الكروت |
+
+- الخط: **Cairo** بوزن 900 للعناوين والأرقام (عربي عريض)، IBM Plex Sans Arabic احتياطي، JetBrains Mono للكود.
+- الزوايا 16px للكروت و12px للحقول.
+- التذكرة: حدود سميكة + شريط بنفسجي 8px فوق + خط متقطع أسفلها (إحساس كوبون مطبوع).
+- كلمة «رحلة» عملاقة باهتة في خلفية الترحيب كعنصر ديكوري.
+- كل التصميم من التوكنز: تبديل الهوية = تعديل `tokens.css` بس.
 
 ## 3. الـAPI
 
@@ -146,11 +169,12 @@ export const AVATARS = {
 
 ```bash
 node scripts/inline-css.mjs      # يضمّن الـCSS في <head>
-node scripts/bump.mjs 36         # يزوّد ?v=N على index.html وكل import نسبي
-# ارفع index.html + الملفات المتغيرة على main
+node scripts/bump.mjs 51         # يزوّد ?v=N على index.html + BUILD في main.js
+# ارفع index.html + main.js + الملفات المتغيرة على main
 ```
 
-- GitHub Pages بيخدم من `main`، والكاش قوي: لازم bump قبل كل نشر، وبعدين اتأكد إن الـ`script[type=module]` المخدوم بياخد `?v=N` الجديد.
+- GitHub Pages بيخدم من `main`، والكاش قوي (`max-age=600` للملفات). الـimports الداخلية **بلا رقم نسخة** عن قصد: لو كل ملف خد رقمه، أي bump بيكوّن نسختين من `state.js` والبيانات بتضيع. رقم النسخة موجود في مدخل `main.js` وفي تحميل الشاشات (`import(...?v=${BUILD})`)، والملفات اللي بتتغيّر كتير (زي `primitives.js`) بتاخد نسخة صريحة.
+- بعد كل نشر: استنى ~دقيقة لبناء Pages، وبعدين افتح الصفحة بـ`?v=N&cb=عشوائي` واتأكد إن التغيير ظاهر فعلاً.
 - الـWorker بيتنشر تلقائيًا من Workers Builds مع أي push على `main` (فيه `wrangler.toml`).
 
 ## 11. التشغيل محليًا
@@ -165,6 +189,8 @@ python3 -m http.server 8080     # ثم افتح http://localhost:8080/v2/index.h
 
 ## 12. أرقام مرجعية (Lighthouse، موبايل)
 
+قياس على **التصميم السابق** (قبل لغة نيو-بروتاليست)، موبايل بمحاكاة تباطؤ:
+
 | المقياس | القيمة |
 |---|---|
 | الأداء | ٩٩ |
@@ -173,3 +199,5 @@ python3 -m http.server 8080     # ثم افتح http://localhost:8080/v2/index.h
 | LCP | ~٢٫١ ث |
 | TBT | ٢٠–٤٠ مللي |
 | CLS | ٠٫٠١٨–٠٫٠١٩ |
+
+**لازم إعادة قياس** بعد التصميم الجديد (الخط Cairo والظلال الصلبة بيزودوا حجم الـCSS شوية). القياس محتاج Chrome محلي أو PageSpeed API بمفتاح — الـAPI المجاني بيرجع 429 من غير مفتاح.
