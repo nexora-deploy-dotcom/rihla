@@ -1,4 +1,4 @@
-import { session } from '../api.js';
+import { session } from '../api.js?v=15';
 const initials = (name) => (name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('') || '؟';
 export const topbar = () => {
   const u = session.user;
@@ -10,7 +10,11 @@ export const topbar = () => {
     </div>
   </div></header>`;
 };
-export const nav = (active = '') => `<nav class="nav" aria-label="التنقل">
-  ${[['dashboard', 'الرئيسية'], ['paths', 'المسارات'], ['lesson', 'الدرس'], ['exam', 'الاختبار']]
-    .map(([r, label]) => `<a href="#/${r}" ${active === r ? 'aria-current="page"' : ''}><span class="dot"></span>${label}</a>`).join('')}
+export const nav = (active = '') => {
+  const role = (session.user && session.user.role) || '';
+  const items = [['dashboard', 'الرئيسية'], ['paths', 'المسارات'], ['lesson', 'الدرس'], ['exam', 'الاختبار']];
+  if (role === 'admin' || role === 'teacher') items.push(['editor', 'المحرر']);
+  return `<nav class="nav" aria-label="التنقل">
+  ${items.map(([r, label]) => `<a href="#/${r}" ${active === r ? 'aria-current="page"' : ''}><span class="dot"></span>${label}</a>`).join('')}
 </nav>`;
+};
