@@ -1,0 +1,72 @@
+/* =========================================================
+   رحلة — التوكنز. الملف الوحيد اللي بيتغيّر مع الهوية البصرية.
+   مفيش أي hex أو مقاس مكتوب في أي مكوّن برّه الملف ده.
+   ========================================================= */
+:root{
+  /* palette */
+  --violet:#7438FF;      /* خلفية الصفحة، خطوط الأمان، تعبئة شريط التقدّم */
+  --violet-hi:#8A58FF;   /* الكلمة العملاقة الخلفية */
+  --violet-lo:#5A1FE0;   /* الظل الصلب تحت الأزرار الغامقة */
+  --paper:#FFFAF0;       /* ألواح الخطوات وشارات الأرقام */
+  --ink:#1D0A4D;         /* النص والحدود وتعبئة الزر الغامق */
+  --ink-2:#4B3A7A;       /* نص ثانوي */
+  --yolk:#FFC400;        /* الخطوة النشطة والزر الأصفر */
+  --lilac:#E3D8FF;       /* زر ثانوي */
+  --bad:#B3123C;
+
+  /* lines + shadows (حدود ٣px وظلال صلبة بدون blur) */
+  --line:3px solid var(--ink);
+  --shadow-ink:0 5px 0 var(--violet-lo);
+  --shadow-yolk:0 5px 0 var(--ink);
+
+  /* radii */
+  --r-card:20px;
+  --r-field:16px;
+  --r-ghost:10px;
+
+  /* type — عربي بوزن ثقيل، لاتيني Archivo بمحور عرض */
+  --font-ar:'IBM Plex Sans Arabic','Cairo','Almarai',system-ui,sans-serif;
+  --font-latin:'Archivo',ui-sans-serif,system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+
+  /* type scale — ديسكتوب */
+  --t-hero:104px;   --lh-hero:1.02;  --w-hero:900; --ls-hero:-.035em; --wd-hero:125%;
+  --t-h:47px;       --lh-h:1.02;    --w-h:900;    --ls-h:-.02em;     --wd-h:112%;
+  --t-body:18px;    --lh-body:1.45; --w-body:500;
+  --t-input:20px;   --w-input:500;
+  --t-btn:25px;     --w-btn:900;    --wd-btn:118%;
+  --t-cta:27px;
+  --t-label:17px;   --lh-label:22px; --w-label:800;
+  --t-fine:13px;    --w-fine:800;   --ls-fine:.14em;
+
+  /* geometry */
+  --h-field:76px;
+  --h-btn:76px;
+
+  /* motion */
+  --ease-pane:cubic-bezier(.2,.8,.2,1);
+  --ease-spring:cubic-bezier(.3,1.6,.5,1);
+  --dur-pane:420ms;
+  --dur-step:350ms;
+  --dur-btn:120ms;
+
+  /* signature — كارت التذكرة */
+  --arc:9px;
+  --pitch:23.4px;
+  --notch:22px;
+}
+
+@media (max-width:640px){
+  :root{
+    --t-hero:78px;
+    --t-h:30px;
+    --t-body:14.5px;
+    --t-input:16px;
+    --t-btn:21px;
+    --t-cta:19px;
+    --t-label:15px;
+    --t-fine:11.5px;
+    --h-field:64px;
+    --h-btn:64px;
+  }
+}
