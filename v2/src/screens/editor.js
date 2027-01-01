@@ -1,9 +1,9 @@
 // محرر الدروس — تعديل العنوان والدقايق وبلوكات الدرس من غير كود.
 // الحفظ بيستخدم PATCH /api/lessons/:id (متاح للأدوار الإدارية بس).
-import { chip, ar, mix } from '../ui/primitives.js?v=28';
-import { character } from '../ui/characters.js?v=28';
-import { session } from '../api.js?v=28';
-import { contentApi } from '../api.js?v=28';
+import { chip, ar, mix } from '../ui/primitives.js?v=29';
+import { character } from '../ui/characters.js?v=29';
+import { session } from '../api.js?v=29';
+import { contentApi } from '../api.js?v=29';
 
 const TYPES = [
   ['dialogue', 'حوار'],
@@ -179,7 +179,7 @@ export const render = () => {
       </div>
     </div>
     ${status === 'saved' ? '<p class="fine" style="margin-top:12px;color:var(--ink-2)">اتحفظ ✓</p>' : ''}
-    ${status === 'error' ? `<p class="fine" style="margin-top:12px;color:var(--bad)">${errorText || 'الحفظ فشل — جرّب تاني.'}</p>` : ''}
+    ${status === 'error' ? `<p class="fine" id="edErr" style="margin-top:12px;color:var(--bad)">${errorText || 'الحفظ فشل — جرّب تاني.'}</p>` : ''}
     ${status === 'saving' ? '<p class="fine" style="margin-top:12px">بيحفظ…</p>' : ''}
 
     <section class="card" style="margin-top:18px">
@@ -275,9 +275,16 @@ const bind = (root, params) => {
     draft.blocks[bi][f] = val;
   };
 
+  const clearError = () => {
+    if (status !== 'error') return;
+    status = ''; errorText = '';
+    const el = root.querySelector('#edErr');
+    if (el) el.remove();
+  };
+
   root.addEventListener('input', (e) => {
     const t = e.target;
-    if (t.matches('[data-f]')) sync(t);
+    if (t.matches('[data-f]')) { sync(t); clearError(); }
   });
 
   root.addEventListener('change', (e) => {
@@ -321,6 +328,14 @@ const bind = (root, params) => {
       return;
     }
     if (e.target.closest('#save')) {
+      // نقرا القيم من الحقول نفسها وقت الحفظ — مش من الـstate اللي ممكن يتأخر
+      root.querySelectorAll('[data-f]').forEach((el) => {
+        const bi = Number(el.getAttribute('data-bi'));
+        const f = el.getAttribute('data-f');
+        const val = el.value;
+        if (bi < 0) draft[f] = f === 'minutes' ? Number(val) : val;
+        else if (draft.blocks[bi]) draft.blocks[bi][f] = val;
+      });
       const bad = validate();
       if (bad) { status = 'error'; errorText = bad; rerender(root, params); return; }
       status = 'saving'; errorText = '';
