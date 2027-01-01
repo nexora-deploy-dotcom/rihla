@@ -1,9 +1,9 @@
 // محرر الدروس — تعديل العنوان والدقايق وبلوكات الدرس من غير كود.
 // الحفظ بيستخدم PATCH /api/lessons/:id (متاح للأدوار الإدارية بس).
-import { chip, ar, mix } from '../ui/primitives.js?v=31';
-import { character } from '../ui/characters.js?v=31';
-import { session } from '../api.js?v=31';
-import { contentApi } from '../api.js?v=31';
+import { chip, ar, mix } from '../ui/primitives.js?v=32';
+import { character } from '../ui/characters.js?v=32';
+import { session } from '../api.js?v=32';
+import { contentApi } from '../api.js?v=32';
 
 const TYPES = [
   ['dialogue', 'حوار'],
@@ -203,7 +203,7 @@ export const render = () => {
 };
 
 const snapshot = () => (draft ? JSON.stringify({
-  title: draft.title, minutes: draft.minutes, blocks: draft.blocks.map(toContent)
+  title: draft.title, minutes: Number(draft.minutes) || 0, blocks: draft.blocks.map(b => toContent(canon(b)))
 }) : '');
 const isDirty = () => !!draft && snapshot() !== savedJson;
 
@@ -229,6 +229,25 @@ const newBlock = (type) => {
   if (type === 'checklist') return { type, items: [] };
   return { type };
 };
+
+// شكل موحّد للبلوك: بيحوّل المفاتيح القديمة (start/instruction/points) للمفاتيح اللي المحرر بيستخدمها،
+// عشان مقارنة «متغيّر / لسه متغيّر» متبقاش كدابة بعد قراءة القيم من الحقول.
+function canon(b) {
+  const o = { ...b };
+  if (o.type === 'exercise') {
+    o.starter_code = o.starter_code !== undefined ? o.starter_code : (o.start || '');
+    if (o.task === undefined) o.task = o.instruction || '';
+    delete o.start; delete o.instruction;
+  }
+  if (o.type === 'goals') {
+    o.items = Array.isArray(o.items) ? o.items : (Array.isArray(o.points) ? o.points : []);
+    delete o.points;
+  }
+  if (o.type === 'inline_question' && Array.isArray(o.choices)) {
+    o.choices = o.choices.map(c => ({ text: String(c.text || ''), correct: !!c.correct }));
+  }
+  return o;
+}
 
 // تحويل بلوك المحرر لشكل المحتوى النهائي
 function toContent(b) {
@@ -257,7 +276,7 @@ export const load = async (params) => {
       id: l.id,
       title: l.title || '',
       minutes: l.minutes || 8,
-      blocks: (Array.isArray(l.body && l.body.blocks) ? l.body.blocks : []).map(b => ({ ...b }))
+      blocks: (Array.isArray(l.body && l.body.blocks) ? l.body.blocks : []).map(b => canon({ ...b }))
     };
     savedJson = snapshot();
     undo = null;
@@ -355,7 +374,7 @@ const bind = (root, params) => {
       status = 'saving'; errorText = '';
       rerender(root, params);
       try {
-        const body = { blocks: draft.blocks.map(toContent) };
+        const body = { blocks: draft.blocks.map(b => toContent(canon(b))) };
         await contentApi.updateLesson(draft.id, { title: draft.title, minutes: Number(draft.minutes) || 8, body });
         status = 'saved';
         savedJson = snapshot();
