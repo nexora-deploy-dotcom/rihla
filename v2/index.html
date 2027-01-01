@@ -321,6 +321,18 @@ h1,h2,h3,.hero-type,.path-title{font-weight:800;letter-spacing:-.01em}
 .nav a{color:var(--ink-2)}
 .nav a[aria-current="page"]{color:var(--ink);font-weight:900}
 
+/* ---------- محطات الخطوات: خط متقطع ومحطة مميزة ---------- */
+.stations{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.stations li{position:relative;display:flex;gap:16px;align-items:flex-start;padding:0 0 26px 0}
+.stations li::before{content:"";position:absolute;top:40px;inset-inline-start:17px;bottom:2px;border-inline-start:2px dashed rgba(29,10,77,.28)}
+.stations li:last-child{padding-bottom:0}
+.stations li:last-child::before{display:none}
+.stations .n{flex:0 0 auto;width:36px;height:36px;border-radius:999px;display:grid;place-items:center;
+  background:var(--paper);border:2px solid var(--ink);box-shadow:0 3px 0 rgba(29,10,77,.28);font-weight:900;font-size:15px}
+.stations li.on .n{background:var(--yolk)}
+.stations b{display:block;font-size:17px;font-weight:900;color:var(--ink)}
+.stations small{display:block;color:var(--ink-2);font-size:14.5px;margin-top:4px;line-height:1.6}
+
 
 .card{
   background:var(--paper);color:var(--ink);
@@ -439,71 +451,76 @@ h1,h2,h3,.hero-type,.path-title{font-weight:800;letter-spacing:-.01em}
 </nav></div>
 <script>if(location.hash&&location.hash!=='#/welcome'&&location.hash!=='#'){document.getElementById('app').innerHTML='';}</script>
 
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<link rel="modulepreload" href="./src/main.js?v=50" />
-<link rel="modulepreload" href="./src/api.js?v=50" />
-<link rel="modulepreload" href="./src/state.js?v=50" />
-<link rel="modulepreload" href="./src/ui/primitives.js?v=50" />
-<link rel="modulepreload" href="./src/ui/shell.js?v=50" />
-<script type="module" src="./src/main.js?v=50"></script>
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<link rel="modulepreload" href="./src/main.js?v=51" />
+<link rel="modulepreload" href="./src/api.js?v=51" />
+<link rel="modulepreload" href="./src/state.js?v=51" />
+<link rel="modulepreload" href="./src/ui/primitives.js?v=51" />
+<link rel="modulepreload" href="./src/ui/shell.js?v=51" />
+<script type="module" src="./src/main.js?v=51"></script>
 </body>
 </html>
