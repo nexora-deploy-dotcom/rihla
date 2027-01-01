@@ -1,5 +1,5 @@
 import { state, loadContent } from '../state.js';
-import { chip, ar, lessonsLabel } from '../ui/primitives.js?v=48';
+import { chip, ar, lessonsLabel, mix } from '../ui/primitives.js?v=48';
 // أيقونة المسار: مربع ملوّن بلون المسار + الحروف الأولى — بدل كارت نص بس
 const ICON = { python: 'Py', javascript: 'JS', html: '<>', css: '#', cpp: 'C++' };
 const iconTile = (id, tint) => `<span style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
@@ -16,7 +16,7 @@ export const render = () => `
         ${iconTile(p.id, p.tint)}
         <div style="flex:1;min-width:0">
           <div class="row" style="justify-content:space-between;gap:8px">
-            <h3 style="font-size:21px">${p.name}</h3>
+            <h3 style="font-size:21px">${mix(p.name)}</h3>
             ${locked ? chip('قريبًا') : chip(lessonsLabel(p.lessons), 'lilac')}
           </div>
           <p class="sub" style="margin-top:6px">${p.subtitle || ''}</p>
