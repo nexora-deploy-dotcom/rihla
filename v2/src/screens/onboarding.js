@@ -1,4 +1,4 @@
-import { steps, field, btn } from '../ui/primitives.js';
+import { steps, field, btn } from '../ui/primitives.js?v=35';
 const KEY = 'rihla:onboarding';
 export const draft = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
 const saveDraft = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
@@ -26,17 +26,28 @@ export const render = () => {
     </div>
   </section></main>`;
 };
+// إعادة رسم في المكان بدل location.reload (أسرع وأخف على الموبايل)
+const rerender = () => {
+  const app = document.getElementById('app');
+  const main = app && app.querySelector('main');
+  if (!main) { location.reload(); return; }
+  const holder = document.createElement('div');
+  holder.innerHTML = render();
+  main.replaceWith(holder.querySelector('main'));
+  mount();
+};
+
 export const mount = () => {
   const d = draft();
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-    d[b.dataset.k] = b.dataset.v; saveDraft(d); location.reload();
+    d[b.dataset.k] = b.dataset.v; saveDraft(d); rerender();
   });
   const back = document.querySelector('[data-back]');
-  if (back) back.onclick = (e) => { e.preventDefault(); d.step = Math.max(0, (Number(d.step) || 0) - 1); saveDraft(d); location.reload(); };
+  if (back) back.onclick = (e) => { e.preventDefault(); d.step = Math.max(0, (Number(d.step) || 0) - 1); saveDraft(d); rerender(); };
   const nx = document.getElementById('obNext');
   if (nx) nx.onclick = () => {
     const cur = Number(d.step) || 0;
-    if (cur < 3) { d.step = cur + 1; saveDraft(d); location.reload(); }
+    if (cur < 3) { d.step = cur + 1; saveDraft(d); rerender(); }
     else { d.done = true; saveDraft(d); location.hash = '#/dashboard'; }
   };
 };
