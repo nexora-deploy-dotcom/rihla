@@ -1,7 +1,7 @@
-import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=12';
-import { character } from '../ui/characters.js?v=12';
-import { state, completeLesson, signedIn } from '../state.js?v=12';
-import { contentApi } from '../api.js?v=12';
+import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=20';
+import { character } from '../ui/characters.js?v=20';
+import { state, completeLesson, signedIn } from '../state.js?v=20';
+import { contentApi, aiApi } from '../api.js?v=20';
 
 const blocks = (l) => Array.isArray(l?.body?.blocks) ? l.body.blocks
   : (Array.isArray(l?.body?.steps) ? l.body.steps : []);
@@ -74,6 +74,31 @@ const checklist = (b) => `<section class="card check" data-check>
   <button class="btn btn-primary" id="checkDone" style="width:100%;margin-top:18px" disabled>لسه — علّم على النقط الأول</button>
 </section>`;
 
+
+// ---------- مدرّس ذكي: اسأل رفيق ----------
+let aiMsgs = [];      // { role, content }
+let aiBusy = false;
+
+const aiBubble = (m) => `<div class="dialog ${m.role === 'assistant' ? 'teacher' : 'learner'}" data-state="${m.role === 'assistant' ? 'explain' : 'ask'}">
+  ${character(m.role === 'assistant' ? 'rafiq' : 'lloyd', m.role === 'assistant' ? 'explain' : 'ask', 64)}
+  <div class="bubble ${m.role === 'assistant' ? 'b-teacher' : 'b-learner'}">${mix(m.content)}</div>
+</div>`;
+
+const aiPanel = () => `<section class="card" id="aiPanel" style="margin-top:18px">
+  <div class="between"><div class="fine">مدرّسك رفيق</div>${chip(signedIn() ? 'متصل' : 'محتاج تسجيل دخول')}</div>
+  <p class="sub" style="margin-top:10px">اسأل أي حاجة في الدرس — رفيق بيرد بالعربي وبيشرح بالكود.</p>
+  <div class="stack" id="aiThread" style="gap:12px;margin-top:14px">
+    ${aiMsgs.length ? aiMsgs.map(aiBubble).join('') : '<p class="fine">مفيش أسئلة لسه.</p>'}
+  </div>
+  ${signedIn()
+    ? `<div class="row" style="gap:10px;margin-top:14px;flex-wrap:nowrap">
+         <input id="aiQ" class="input" placeholder="اكتب سؤالك…" style="flex:1;padding:14px;border:var(--line);border-radius:12px;background:var(--paper);font:inherit;color:var(--ink)" />
+         <button class="btn btn-yolk" id="aiSend" style="height:56px">اسأل</button>
+       </div>
+       <p class="fine" id="aiState" style="margin-top:10px"></p>`
+    : `<div style="margin-top:14px"><a class="btn btn-primary" href="#/auth" style="width:100%">سجّل دخول عشان تسأل رفيق</a></div>`}
+</section>`;
+
 export const render = () => {
   const l = state.lesson;
   if (!l) return `<main class="wrap"><section class="section"><div class="card" style="text-align:center;max-width:520px;margin-inline:auto">
@@ -103,6 +128,7 @@ export const render = () => {
           : '';
       }).join('')}
     </div>
+    ${aiPanel()}
     <div class="row" style="gap:12px;margin-top:24px;flex-wrap:wrap">
       ${prev ? `<a class="btn btn-ghost" href="#/lesson/${prev.id}">الدرس السابق</a>` : `<a class="btn btn-ghost" href="#/paths">كل المسارات</a>`}
       ${next ? `<a class="btn btn-primary" href="#/lesson/${next.id}" style="flex:1">الدرس التالي</a>`
@@ -126,7 +152,49 @@ export const load = async (params) => {
 
 export const mount = (root) => bind(root);
 
+
 function bind(root) {
+  // مدرّس ذكي
+  const panel = root.querySelector('#aiPanel');
+  if (panel && signedIn()) {
+    const q = root.querySelector('#aiQ');
+    const send = root.querySelector('#aiSend');
+    const thread = root.querySelector('#aiThread');
+    const note = root.querySelector('#aiState');
+    if (!aiMsgs.length) {
+      aiApi.history(state.lesson.id).then(r => {
+        const list = (r.messages || r.history || []).slice(-12);
+        if (list.length) {
+          aiMsgs = list.map(m => ({ role: m.role, content: m.content }));
+          thread.innerHTML = aiMsgs.map(aiBubble).join('');
+        }
+      }).catch(() => {});
+    }
+    const ask = async () => {
+      const text = (q.value || '').trim();
+      if (!text || aiBusy) return;
+      aiBusy = true;
+      q.value = '';
+      aiMsgs.push({ role: 'user', content: text });
+      thread.innerHTML = aiMsgs.map(aiBubble).join('');
+      note.textContent = 'رفيق بيكتب…';
+      send.disabled = true;
+      try {
+        const r = await aiApi.ask(text, state.lesson.id);
+        aiMsgs.push({ role: 'assistant', content: r.answer || r.text || 'مفيش رد.' });
+        note.textContent = '';
+      } catch (e) {
+        note.textContent = (e && e.message) || 'رفيق مش قادر يرد دلوقتي — جرّب تاني.';
+      }
+      thread.innerHTML = aiMsgs.map(aiBubble).join('');
+      send.disabled = false;
+      aiBusy = false;
+      thread.lastElementChild && thread.lastElementChild.scrollIntoView({ block: 'nearest' });
+    };
+    send.onclick = ask;
+    q.addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
+  }
+
   root.querySelectorAll('.exercise').forEach(card => {
     const ta = card.querySelector('.editor');
     const out = card.querySelector('.out');
