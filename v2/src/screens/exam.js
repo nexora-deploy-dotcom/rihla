@@ -105,7 +105,7 @@ export const render = (params) => {
     <h1 class="section-type" style="margin-top:10px">اختبار الأساسيات</h1>
     <div class="grid-2" style="margin-top:22px">
       <div class="card">
-        <h3>قبل ما تبدأ</h3>
+        <h2 style="font-size:22px;font-weight:900;margin:0 0 4px">قبل ما تبدأ</h2>
         <table class="table">
           <tr><th>الأسئلة</th><td>${ar(total)} أسئلة: ${ar(4)} اختياري و${ar(4)} كود</td></tr>
           <tr><th>درجة النجاح</th><td>${ar(7)} من ${ar(8)} أو أكتر</td></tr>
@@ -117,7 +117,7 @@ export const render = (params) => {
         <div style="margin-top:20px"><button class="btn btn-yolk" id="start" style="width:100%">ابدأ من البداية</button></div>
       </div>
       <div class="card">
-        <h3>الماسات</h3>
+        <h2 style="font-size:22px;font-weight:900;margin:0 0 4px">الماسات</h2>
         <p class="sub">كل فصل فيه ${ar(5)} ماسات، وبتتجاب من الاختبار بس.</p>
         <table class="table" style="margin-top:10px">
           <tr><th>النتيجة</th><td>PERFECT</td><td>${ar(5)} ماسات</td></tr>
