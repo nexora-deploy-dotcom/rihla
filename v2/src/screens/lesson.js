@@ -29,7 +29,7 @@ const exercise = (b, i) => `<section class="card exercise" data-ex="${i}">
   ${(b.sample || b.example) ? `<details class="hints"><summary>${(b.sample && b.sample.label) || 'مثال'}</summary><pre class="example">${String((b.sample && b.sample.code) || b.example).replace(/</g, '&lt;')}</pre></details>` : ''}
   <div class="editorwrap">
     <pre class="gutter" aria-hidden="true">${(b.starter_code || b.start || '').split('\n').map((_, n) => n + 1).join('\n')}</pre>
-    <textarea class="editor" spellcheck="false" data-lang="${b.lang || 'python'}">${(b.starter_code || b.start || '').replace(/</g, '&lt;')}</textarea>
+    <textarea class="editor" spellcheck="false" aria-label="محرر الكود — اكتب الكود هنا" data-lang="${b.lang || 'python'}">${(b.starter_code || b.start || '').replace(/</g, '&lt;')}</textarea>
   </div>
   <div class="row" style="gap:12px;margin-top:14px;flex-wrap:wrap">
     <button class="btn btn-yolk run" style="height:56px">تشغيل الكود</button>
