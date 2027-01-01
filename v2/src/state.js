@@ -1,5 +1,5 @@
 // حالة الجلسة والتقدّم — كل الأرقام محسوبة من السيرفر، مفيش أرقام مزروعة.
-import { session, authApi, progressApi, contentApi } from './api.js?v=40';
+import { session, authApi, progressApi, contentApi } from './api.js';
 
 export const state = {
   user: session.user,
