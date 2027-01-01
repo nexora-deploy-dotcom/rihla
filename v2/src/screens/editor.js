@@ -1,9 +1,9 @@
 // محرر الدروس — تعديل العنوان والدقايق وبلوكات الدرس من غير كود.
 // الحفظ بيستخدم PATCH /api/lessons/:id (متاح للأدوار الإدارية بس).
-import { chip, ar, mix } from '../ui/primitives.js?v=69';
-import { character } from '../ui/characters.js?v=69';
-import { session } from '../api.js?v=69';
-import { contentApi } from '../api.js?v=69';
+import { chip, ar, mix } from '../ui/primitives.js?v=70';
+import { character } from '../ui/characters.js?v=70';
+import { session } from '../api.js?v=70';
+import { contentApi } from '../api.js?v=70';
 
 const TYPES = [
   ['dialogue', 'حوار'],
