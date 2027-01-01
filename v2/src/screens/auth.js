@@ -1,5 +1,5 @@
-import { field, btn } from '../ui/primitives.js';
-import { authApi, session } from '../api.js';
+import { field, btn } from '../ui/primitives.js?v=35';
+import { authApi, session } from '../api.js?v=35';
 let mode = 'login', busy = false;
 export const render = () => `<main class="wrap"><section class="section">
   <div style="max-width:460px;margin-inline:auto">
@@ -35,7 +35,8 @@ export const mount = (root) => {
     try {
       const data = mode === 'login' ? await authApi.login(email, password) : await authApi.signup(email, password, nameEl ? nameEl.value : '');
       session.token = data.token; session.user = data.user;
-      location.hash = '#/dashboard';
+      // حساب جديد ← onboarding الأول، دخول ← الداشبورد
+      location.hash = mode === 'signup' ? '#/onboarding' : '#/dashboard';
       location.reload();
     } catch (err) { msg.textContent = err.message; }
     finally { busy = false; }
