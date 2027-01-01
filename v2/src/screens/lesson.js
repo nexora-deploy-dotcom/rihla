@@ -1,4 +1,4 @@
-import { chip, ar, minutesLabel, mix } from '../ui/primitives.js';
+import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=48';
 import { character } from '../ui/characters.js';
 import { state, completeLesson, signedIn } from '../state.js';
 import { contentApi, aiApi } from '../api.js';
