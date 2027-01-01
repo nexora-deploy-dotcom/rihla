@@ -1,4 +1,4 @@
-import { btn, ticket } from '../ui/primitives.js';
+import { btn, ticket } from '../ui/primitives.js?v=48';
 export const render = () => `
 <main class="wrap">
   <section class="section" style="position:relative;overflow:hidden">
@@ -27,12 +27,14 @@ export const render = () => `
     </div>
   </section>
   <section class="section grid-2">
-    ${ticket({ head: 'تذكرة البداية', title: 'مسار Python', meta: '٨ دروس · من الصفر', code: 'RHL-START-01', cut: '60%' })}
-    <div class="stack" style="gap:16px">
-      ${['اختار مسارك — مسار واحد في الأول', 'اتعلّم بالممارسة: شرح قصير ← كود بتكتبه ← تصحيح فوري', 'كمّل من حيث وقفت، والتقدّم محفوظ في حسابك']
-        .map((t, i) => `<div class="card" style="padding:20px;display:flex;gap:14px;align-items:center">
-          <span class="step">${i + 1}</span><span style="font-weight:700">${t}</span></div>`).join('')}
-    </div>
+    ${ticket({ head: 'تذكرة البداية', title: 'مسار Python', meta: '٣ دروس · من الصفر', code: 'RHL-START-01', cut: '60%' })}
+    <ol class="stations">
+      ${[['اختار مسارك','مسار واحد في الأول — الباقي بعدين'],
+         ['اتعلّم بالممارسة','شرح قصير ← كود بتكتبه ← تصحيح فوري'],
+         ['كمّل من حيث وقفت','التقدّم محفوظ في حسابك']]
+        .map(([t, d], i) => `<li${i === 0 ? ' class="on"' : ''}><span class="n">${['١','٢','٣'][i]}</span>
+          <div><b>${t}</b><small>${d}</small></div></li>`).join('')}
+    </ol>
   </section>
 </main>`;
 export const mount = () => {};
