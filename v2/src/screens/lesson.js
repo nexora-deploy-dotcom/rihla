@@ -4,19 +4,20 @@ import { contentApi, aiApi } from '../api.js';
 
 let idx = 0;
 const cur = () => state.lesson;
-const step = () => (cur()?.body?.steps || [])[idx] || { kind: 'read', title: 'الشرح', md: 'محتوى الدرس هيتحمّل من قاعدة البيانات.' };
+const bodySteps = (l) => Array.isArray(l?.body?.steps) ? l.body.steps : [];
+const step = () => bodySteps(cur())[idx] || { kind: 'read', title: 'الشرح', md: 'محتوى الدرس هيتحمّل من قاعدة البيانات.' };
 
 export const render = () => {
   const l = cur();
   if (!l) return `<main class="wrap"><section class="section"><div class="card"><h3>مفيش درس</h3><p class="sub">اختار مسار الأول.</p><div style="margin-top:16px"><a class="btn btn-primary" href="#/paths">المسارات</a></div></div></section></main>`;
   const s = step();
-  const total = (l.body?.steps || []).length || 1;
+  const total = bodySteps(l).length || 1;
   return `<main class="wrap"><section class="section">
     <div class="between"><div class="fine">${l.title}</div><div class="row" style="gap:10px">${chip(`${l.minutes} دقيقة`)}<span class="avatar-slot sm" title="مساعدك في رحلة">؟</span></div></div>
     <div style="margin:18px 0 18px">${steps(total, idx, idx, { final: true })}</div>
     <details class="chapters">
       <summary>قائمة الفصول <span aria-hidden="true">‹</span></summary>
-      <ol>${(l.body?.steps || []).map((s, si) => `<li>${si === idx ? `<b>${si + 1}. ${s.title || ''}</b>` : `${si + 1}. ${s.title || ''}`}</li>`).join('')}</ol>
+      <ol>${bodySteps(l).map((s, si) => `<li>${si === idx ? `<b>${si + 1}. ${s.title || ''}</b>` : `${si + 1}. ${s.title || ''}`}</li>`).join('')}</ol>
     </details>
     <div class="card pane">
       <h3>${s.title || ''}</h3>
@@ -82,7 +83,7 @@ function bind(root, params) {
   }
   const next = root.querySelector('#next');
   if (next) next.onclick = async () => {
-    const total = (cur()?.body?.steps || []).length || 1;
+    const total = bodySteps(cur()).length || 1;
     if (idx < total - 1) { idx++; root.innerHTML = render(); bind(root, params); window.scrollTo(0, 0); return; }
     if (signedIn() && cur()) { try { await completeLesson(cur().id, { step: total, score: 100 }); } catch {} }
     location.hash = '#/exam';
