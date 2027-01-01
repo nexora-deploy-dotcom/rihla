@@ -569,6 +569,7 @@ function render(route='home'){
   if(route==='home') afterHome();
   if(route==='lesson') afterLesson();
   if(route==='skills') document.querySelectorAll('.skill .track>i').forEach((i,k)=>setTimeout(()=>i.style.width=i.dataset.w+'%',60+k*70));
+  document.getElementById('nav').classList.toggle('hide', route==='onboarding' || route==='welcome');
   if(route==='onboarding') afterOnboarding();
 }
 function afterHome(){
