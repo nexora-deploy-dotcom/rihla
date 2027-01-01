@@ -1,7 +1,9 @@
 const iso = s => /[\u0600-\u06FF]/.test(String(s)) ? `<bdi>${s}</bdi>` : `<bdi dir="ltr">${s}</bdi>`;
-import { ar, chip, mix } from '../ui/primitives.js?v=12';
-import { character } from '../ui/characters.js?v=12';
-import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js?v=12';
+import { ar, chip, mix } from '../ui/primitives.js?v=13';
+import { chapterApi } from '../api.js?v=13';
+import { signedIn } from '../state.js?v=13';
+import { character } from '../ui/characters.js?v=13';
+import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js?v=13';
 
 // ٨ أسئلة: تبديل ثابت choice / description — ٤ اختياري + ٤ كود
 const QS = [
@@ -48,10 +50,14 @@ const QS = [
 ];
 
 let mode = 'intro', i = 0, answers = {}, startedAt = null, results = null;
+let lessonId = 'js-variables';   // بيتغيّر من المسار #/exam/<lessonId>
+let best = null;                  // أفضل نتيجة محفوظة في Neon
+let saveState = null;             // null | 'saving' | 'saved' | 'failed'
 
 const shell = (inner) => `<main class="wrap"><section class="section lecture">${inner}</section></main>`;
 
-export const render = () => {
+export const render = (params) => {
+  if (params && params[0]) lessonId = params[0];
   const total = QS.length;
   if (mode === 'intro') return shell(`
     <div class="fine">اختبار الفصل</div>
@@ -63,6 +69,7 @@ export const render = () => {
           <tr><th>الأسئلة</th><td>${ar(total)} أسئلة (${ar(4)} اختياري · ${ar(4)} كود)</td></tr>
           <tr><th>درجة النجاح</th><td>${ar(7)} من ${ar(8)} أو أكتر</td></tr>
           <tr><th>المحاولات</th><td>مفتوحة — أفضل نتيجة بتتحفظ</td></tr>
+          ${best ? `<tr><th>أفضل نتيجة</th><td>${ar(best.best_score)} من ${ar(best.total)} · ${ar(best.diamonds)} ماسات · ${ar(best.attempts)} محاولة</td></tr>` : ''}
           <tr><th>الشرح</th><td>بعد النتيجة لكل سؤال</td></tr>
         </table>
         <p class="sub" style="margin-top:14px">لو جالك RETRY مش بتقدر تنتقل للفصل اللي بعده.</p>
@@ -92,6 +99,7 @@ export const render = () => {
         <div class="fine" style="margin-top:10px">${label}</div>
         <h1 class="section-type" style="margin-top:8px">${ar(correct)} من ${ar(total)}</h1>
         <p class="sub">${pass ? 'عدّيت الفصل — تقدر تكمّل للفصل اللي بعده.' : `محتاج ${ar(7)} من ${ar(8)}. جرّب تاني، أفضل نتيجة بس هي اللي بتتحفظ.`}</p>
+        ${saveState === 'failed' ? `<p class="fine" style="color:var(--bad);margin-top:10px">مش قادر أحفظ نتيجتك دلوقتي — النتيجة ظاهرة بس مش محفوظة.</p>` : saveState === 'saved' ? `<p class="fine" style="margin-top:10px;color:var(--ink-2)">النتيجة اتسجلت في حسابك.</p>` : ''}
         <div class="row" style="justify-content:center;gap:6px;margin-top:14px">
           ${Array.from({ length: 5 }, (_, k) => `<span style="font-size:26px;opacity:${k < d ? 1 : .25}">◆</span>`).join('')}
         </div>
@@ -140,6 +148,12 @@ export const render = () => {
 
 export const mount = (root) => {
   if (mode === 'intro') {
+    if (signedIn() && !best) {
+      chapterApi.list().then(r => {
+        const rec = (r.chapters || []).find(c => c.lesson_id === lessonId);
+        if (rec) { best = rec; rerender(root); }
+      }).catch(() => {});
+    }
     root.querySelector('#start').onclick = () => { mode = 'quiz'; i = 0; answers = {}; results = null; startedAt = Date.now(); rerender(root); };
     return;
   }
@@ -177,6 +191,16 @@ export const mount = (root) => {
       return { correct: chk.correct, answer: answers[qi] || '', output: chk.output };
     });
     mode = 'result';
+    const correctNow = results.filter(r => r.correct).length;
+    const dia = diamondsFor(correctNow, QS.length);
+    if (signedIn()) {
+      saveState = 'saving';
+      chapterApi.save(lessonId, { score: correctNow, total: QS.length, diamonds: dia })
+        .then(rec => { best = rec.chapter || best; saveState = 'saved'; rerender(root); })
+        .catch(() => { saveState = 'failed'; rerender(root); });
+    } else {
+      saveState = null;
+    }
     rerender(root);
   };
 };
