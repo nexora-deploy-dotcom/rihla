@@ -1,9 +1,9 @@
-import { CSS, drawTickets } from './ui/primitives.js?v=20';
-import { topbar, nav } from './ui/shell.js?v=20';
-import { state, loadSession, loadContent } from './state.js?v=20';
-import { contentApi } from './api.js?v=20';
+import { CSS, drawTickets } from './ui/primitives.js?v=21';
+import { topbar, nav } from './ui/shell.js?v=21';
+import { state, loadSession, loadContent } from './state.js?v=21';
+import { contentApi } from './api.js?v=21';
 
-const BUILD = '20'; // يترفع مع كل نشر عشان كاش الموديولات
+const BUILD = '21'; // يترفع مع كل نشر عشان كاش الموديولات
 const style = document.createElement('style');
 style.textContent = CSS;
 document.head.appendChild(style);
