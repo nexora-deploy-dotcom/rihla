@@ -1,4 +1,4 @@
-import { steps, field, btn } from '../ui/primitives.js?v=69';
+import { steps, field, btn } from '../ui/primitives.js?v=70';
 const KEY = 'rihla:onboarding';
 export const draft = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
 const saveDraft = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
