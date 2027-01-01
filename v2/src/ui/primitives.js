@@ -116,8 +116,10 @@ export const ticket = ({ head = 'الدرس', title = '', meta = '', code = '' }
 
 // يعزل أي مقطع لاتيني/كودي جوه نص عربي عشان اتجاهه ما يتقلبش (range(5) مش (5)range)
 export function mix(s) {
-  return String(s == null ? '' : s).replace(
-    /[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^)]*\))?/g,
-    m => `<bdi dir="ltr">${m}</bdi>`
-  );
+  let t = String(s == null ? '' : s);
+  // كلمة/دالة لاتينية: const, console.log, range(5)
+  t = t.replace(/[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^)]*\))?/g, m => `<bdi dir="ltr">${m}</bdi>`);
+  // سلسلة أرقام لاتينية زي "0 1 2 3 4" — من غير عزل بتتقلب في RTL
+  t = t.replace(/(?<![\w\u0600-\u06FF>])(\d+(?:[ .,:\/+*()\-]\d+)+)(?![\w\u0600-\u06FF<])/g, m => `<bdi dir="ltr">${m}</bdi>`);
+  return t;
 }
