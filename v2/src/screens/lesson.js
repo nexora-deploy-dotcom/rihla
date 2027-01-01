@@ -9,7 +9,7 @@ const blocks = (l) => Array.isArray(l?.body?.blocks) ? l.body.blocks
 const bubble = (b) => {
   const teacher = (b.speaker ? b.speaker === 'teacher' : b.who !== 'friend');
   return `<div class="dialog ${teacher ? 'teacher' : 'learner'}" data-state="${b.state || (teacher ? 'explain' : 'listen')}">
-    ${character(teacher ? 'rafiq' : 'friend', b.state || (teacher ? 'explain' : 'listen'), 70)}
+    ${character(teacher ? 'rafiq' : 'lloyd', b.state || (teacher ? 'explain' : 'listen'), 70)}
     <div class="bubble ${teacher ? 'b-teacher' : 'b-learner'}">${b.text}</div>
   </div>`;
 };
