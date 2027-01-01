@@ -1,152 +1,175 @@
 # رحلة / Rihla — منصة تعلّم البرمجة بالعربي
 
-مشروع من صفحة واحدة على GitHub Pages، وAPI على Cloudflare Worker، وداتابيز Neon Postgres.
+واجهة ثابتة على GitHub Pages + API على Cloudflare Worker + داتابيز Neon Postgres. عربي بالكامل (RTL) مع المصطلحات التقنية بالإنجليزي، وموبايل أولًا.
 
-## 1. إيه اللي شغّال فعلاً دلوقتي
+- النسخة الجديدة: `https://nexora-deploy-dotcom.github.io/rihla/v2/index.html`
+- النسخة القديمة (تصميم Midnight) لسه على المسار الأصلي `https://nexora-deploy-dotcom.github.io/rihla/` لحد ما صاحب المشروع يوافق على الجديدة.
+- الـAPI: `https://rihla-api.medosscf.workers.dev`
 
-- **حسابات حقيقية**: تسجيل، دخول، جلسة بـJWT، باسوردات مشفّرة PBKDF2 (100,000 دورة) في الـWorker.
-- **داتابيز حقيقية**: مسارات ودروس وتقدّم ودقايق تعلّم في Neon.
-- **API كامل**: قراءة المحتوى للطالب + كتابة المحتوى للأدمن + تقدّم + دقايق + مدرّس ذكي.
-- **الواجهة**: النسخة الحالية (تصميم Midnight) بتستخدم نفس الـAPI. الشكل هيتعاد بناؤه على تصميم kiyoro، وطبقة البيانات (هذا المجلد) هي اللي هتتنقل زي ما هي.
+---
+
+## 1. إيه اللي شغّال فعلاً
+
+- **حسابات حقيقية**: تسجيل، دخول، جلسة JWT، باسوردات PBKDF2 (١٠٠ ألف دورة) جوّا الـWorker.
+- **داتابيز حقيقية**: مسارات، دروس، بلوكات الدرس، تقدّم الطالب، دقايق التعلّم، نتائج الفصول، ومحادثات المدرّس الذكي — كلها في Neon.
+- **مدرّس ذكي**: كل درس فيه بانل «مدرّسك رفيق» بيجاوب من Cloudflare Workers AI (موديل `llama-3.3-70b-instruct-fp8-fast`)، والمحادثة محفوظة لكل درس. البرومبت بيخلي الكود إنجليزي في بلوك منفصل والشرح عربي.
+- **محرر دروس من غير كود**: تعديل العنوان والمدة وبلوكات أي درس من المتصفح، بحفظ آمن.
+- **أرقام حقيقية**: كل رقم في الشاشات محسوب من السيرفر — مفيش أرقام مكتوبة في الواجهة.
 
 ## 2. الهيكل
 
 ```
-index.html            شِل الصفحة: <head> + <div id="app">
-src/
-  tokens.css          كل لون/خط/مسافة/زاوية/ظل كـCSS variable — الملف الوحيد اللي بيتغيّر مع التصميم
-  base.css            reset + تايبوغرافي + layout
-  api.js              كل نداءات الـAPI + تخزين التوكن + رسائل الأخطاء بالعربي
-  state.js            الجلسة، المسارات، الدروس، التقدّم، الدقايق (كلها محسوبة من السيرفر)
-  router.js           راوتر hash: #/home · #/lesson/<id> · #/paths · #/admin
-  ui/                 مكوّنات غبية (HTML بس): card, button, chip, field, modal, skeleton, toast, ring, bar
-  screens/            شاشة لكل ملف: welcome, auth, onboarding, dashboard, paths, lesson, skills, admin
-worker/worker.js      كود الـWorker (يترفع على Cloudflare)
+v2/
+  index.html            شِل الصفحة: <head> فيه CSS مضمّن + <div id="app"> فيه هيكل الترحيب الثابت
+  assets/characters/
+    boy.svg             صورة الشخصية (الولد) — تبديلها من مكان واحد (شوف §7)
+  src/
+    tokens.css          كل لون/خط/مسافة/زاوية/ظل كـCSS variable — الملف الوحيد اللي بيتغيّر مع الهوية
+    base.css            reset + تايبوغرافي + layout + مكوّنات الشِل
+    api.js              كل نداءات الـAPI + تخزين التوكن + رسائل الأخطاء بالعربي
+    state.js            الجلسة، المسارات، الدروس، التقدّم، الدقايق (كلها من السيرفر)
+    router.js           مساعدات الراوت
+    main.js             الـboot + الرسم + تحميل الشاشات عند الحاجة (lazy)
+    ui/
+      primitives.js     مكوّنات HTML صغيرة + CSS المكوّنات + mix() لعزل النص اللاتيني
+      shell.js          التوب بار + الناڤ بار السفلي
+      characters.js     الشخصية: خريطة AVATARS (مسار صورة) + character()
+    screens/            شاشة لكل ملف: welcome, auth, onboarding, dashboard, paths, lesson, exam, editor
+  scripts/
+    inline-css.mjs      يضمّن tokens + base + مكوّنات primitives جوه <head> (يمنع layout shift)
+    bump.mjs <n>        يزوّد رقم ?v=N على index.html وكل import نسبي
+worker.js               كود الـWorker (على جذر الريبو، بيتنشر تلقائيًا من Workers Builds)
+wrangler.toml           إعداد الـWorker (name + main + compatibility_date + [ai])
 ```
 
-**قاعدة واحدة تحكم كل حاجة:** مفيش لون ولا مقاس مكتوب جوّا أي مكوّن. كله من `tokens.css`. عشان كده تغيير الهوية البصرية = تعديل ملف واحد.
+**قاعدتان تحكمان المشروع:**
+1. مفيش لون ولا مقاس مكتوب جوّا أي مكوّن — كله من `tokens.css`.
+2. أي نص لاتيني أو كود جوه جملة عربية بيتعزل بـ`<bdi dir="ltr">` عن طريق `mix()` في `primitives.js` — مش إصلاح حالة بحالة.
 
 ## 3. الـAPI
-
-الأصل: `https://rihla-api.medosscf.workers.dev` — الـCORS مفتوح لأصل الموقع بس.
 
 | المسار | مين | بيعمل إيه |
 |---|---|---|
 | `GET /api/health` | أي حد | حالة السيرفر وعدد المسارات/الدروس/المستخدمين |
-| `POST /api/signup` | أي حد | حساب جديد → `{token, user}` |
-| `POST /api/login` | أي حد | دخول → `{token, user}` |
+| `POST /api/signup` · `POST /api/login` | أي حد | حساب جديد / دخول → `{token, user}` |
 | `GET /api/me` | الطالب | بياناته + تقدّمه + دقايقه + `totals` |
-| `GET /api/paths` | الطالب | المسارات المنشورة (`?all=1` للأدمن: كلها) |
-| `GET /api/paths/:id/lessons` | الطالب | دروس المسار المنشورة (`?all=1` للأدمن) |
-| `GET /api/lessons/:id` | الطالب | درس واحد (للمحرر) |
+| `GET /api/paths` | الطالب | المسارات المنشورة (`?all=1` للأدمن) |
+| `GET /api/paths/:id/lessons` | الطالب | دروس المسار (`?all=1` للأدمن) |
+| `GET /api/lessons/:id` | الطالب | درس واحد (بيستخدمه المحرر) |
 | `POST /api/progress` | الطالب | `{lesson_id, step, done, score}` — آمن للتكرار، مش بيضاعف XP |
 | `POST /api/minutes` | الطالب | `{minutes, mode:'add'\|'set'}` |
-| `POST /api/ai/ask` | الطالب | `{lesson_id, question}` → رد المدرّس + تخزين المحادثة |
-| `GET /api/ai/history` | الطالب | محادثة الطالب في درس معيّن |
+| `GET /api/chapters` | الطالب | سجل الفصول (أفضل نتيجة، ماسات، عدد المحاولات) |
+| `POST /api/chapters/:lessonId/result` | الطالب | حفظ نتيجة محاولة: `best_score` بيزيد بس، والماسات مش بتتضاعف |
+| `POST /api/ai/ask` · `GET /api/ai/history` | الطالب | المدرّس الذكي + محادثة الدرس |
 | `POST /api/paths` · `PATCH/DELETE /api/paths/:id` | أدمن | إدارة المسارات |
 | `POST /api/paths/:id/lessons` · `PATCH/DELETE /api/lessons/:id` | أدمن | إدارة الدروس |
-| `POST /api/admin/claim` | مسجّل | بيرقّي صاحب التوكن لأدمن بمفتاح `ADMIN_KEY` |
+| `POST /api/admin/claim` | مسجّل | يرقّي صاحب التوكن لأدمن بمفتاح `ADMIN_KEY` |
 
-كل عملية كتابة للمحتوى بتتسجل في جدول `audit_log`.
+كل عملية كتابة للمحتوى بتتسجل في `audit_log`.
 
-## 4. إضافة درس جديد
+## 4. تعديل درس من غير كود (المحرر)
 
-الطريقة الأسهل (بدون كود) بعد ما الداشبورد يتبني: من شاشة `/admin` → المسار → «درس جديد» → الحفظ.
+1. سجّل دخول بحساب دوره `admin` أو `teacher`.
+2. من الشريط السفلي: **المحرر** (`#/editor`) → اختار المسار → الدرس.
+3. فيه: عنوان الدرس، مدته، وكل بلوكاته (حوار / أهداف / عنوان فرعي / تمرين كود / مثال كود / سؤال سريع / قائمة تحقق). لكل بلوك: نوعه وحقوله وأزرار ↑ ↓ حذف.
+4. **معاينة** بترسم البلوكات بنفس شكل الدرس الحقيقي.
+5. **احفظ التعديلات** بينفّذ `PATCH /api/lessons/:id`، والتغيير يظهر للطلاب فورًا.
 
-من الـAPI مباشرة:
+التحقق قبل الحفظ بيمنع: درس بدون عنوان، درس بدون بلوكات، بلوك حوار فاضي، سؤال سريع من غير اختيار صحيح. ولو فيه تعديلات مش محفوظة، الشاشة بتسأل قبل ما تسيبها.
 
-```bash
-curl -X POST "$API/api/paths/python/lessons" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" -H 'content-type: application/json' \
-  -d '{"slug":"functions","title":"الدوال: أول دالة في بايثون","position":4,"minutes":9,
-       "body":{"steps":4,"quiz":3,"editor":"js"},"published":true}'
-```
-
-- `slug` ثابت وما يتغيّرش بعد النشر (بيتعمل عليه upsert).
-- `body` أي JSON: الشاشة الجديدة هي اللي بتحدد شكله (خطوات، أسئلة، كود البداية).
-- `published:false` معناها الدرس متخفي عن الطلاب وبيظهر للأدمن بس.
-
-## 5. إضافة مسار جديد
+## 5. إضافة درس أو مسار من الـAPI
 
 ```bash
+# مسار جديد
 curl -X POST "$API/api/paths" \
   -H "Authorization: Bearer $ADMIN_TOKEN" -H 'content-type: application/json' \
   -d '{"id":"sql","name":"SQL","subtitle":"قواعد البيانات والاستعلامات","tint":"52 211 153","position":6}'
+
+# درس جديد جوه مسار
+curl -X POST "$API/api/paths/python/lessons" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" -H 'content-type: application/json' \
+  -d '{"slug":"functions","title":"الدوال: أول دالة في بايثون","position":4,"minutes":9,
+       "body":{"blocks":[...]},"published":true}'
 ```
 
-`id` حروف إنجليزي صغيرة وأرقام ورموز `+ _ -` بس، وبيستخدم في المسار `/api/paths/<id>/lessons`.
+- `slug` ثابت وما يتغيّرش بعد النشر (الـupsert عليه).
+- `published:false` = الدرس متخفي عن الطلاب وبيظهر للأدمن بس.
+- `id` المسار: حروف إنجليزي صغيرة وأرقام و`+ _ -` بس.
 
-## 6. المكتبات
+## 6. شكل البلوكات (`body.blocks`)
 
-مفيش مكتبة JS واحدة في المشروع. اللي مستخدم:
+```json
+[
+  {"type":"goals","title":"ما ستتعلمه","items":["...","..."]},
+  {"type":"dialogue","speaker":"teacher","state":"explain","text":"..."},
+  {"type":"subheading","text":"..."},
+  {"type":"code_example","lang":"js","lines":["const x = 1;"]},
+  {"type":"exercise","title":"جرّب","task":"...","instructions":["..."],"starter_code":"","expected":"3"},
+  {"type":"inline_question","prompt":"...","choices":[{"text":"...","correct":true},{"text":"...","correct":false}]},
+  {"type":"checklist","items":["...","..."]}
+]
+```
 
-- **خطوط**: IBM Plex Sans Arabic (النص) و JetBrains Mono (الكود) من Google Fonts — تتحمّل بشكل غير معطّل للرسم.
-- **CSS**: متغيّرات CSS، `color-mix`، `clamp()`، `prefers-reduced-motion`، `prefers-color-scheme`. مفيش Tailwind ولا أي فريمورك.
-- **الـWorker**: Web Crypto (PBKDF2 + HMAC) و Fetch — كله من بيئة Cloudflare، صفر اعتماديات.
-- **الداتابيز**: Neon Postgres عبر HTTP driver (بدون مكتبة، `fetch` مباشر على `/sql`).
-- **الاختبار**: Lighthouse من Chrome المحلي للأرقام، وcurl لكل مسار في الـAPI.
+أي شاشة بتقرا البلوكات لازم تتحقق بـ`Array.isArray` الأول — درس جديد ممكن يوصل بدون `blocks`.
 
-## 7. الأمان
+## 7. الشخصية (متغيّر واحد)
+
+```js
+// v2/src/ui/characters.js
+export const AVATARS = {
+  rafiq: './assets/characters/boy.svg',
+  lloyd: './assets/characters/boy.svg'
+};
+```
+
+- الشخصية صورة واحدة (الولد). مفيش أي ماسكوت تاني في المنصة.
+- تبديل الرسمة = تغيير المسار في `AVATARS` وبس، أو استبدال ملف `boy.svg`.
+- «رفيق» اسم المعلّم في النص، وأفاتاره نفس الصورة.
+
+## 8. المكتبات
+
+مفيش مكتبة JavaScript واحدة في المشروع:
+
+- **خطوط**: IBM Plex Sans Arabic (النص) + IBM Plex Sans (اللاتيني) + JetBrains Mono (الكود) من Google Fonts، بأوزان مختارة ومحّمّلة مسبقًا.
+- **CSS**: متغيّرات، `clamp()`، `prefers-reduced-motion`، `prefers-color-scheme`. مفيش Tailwind ولا فريمورك.
+- **الـWorker**: Web Crypto (PBKDF2 + HMAC) وFetch، وNeon عبر HTTP (`/sql`) بدون مكتبة، وWorkers AI للردود.
+- **الاختبار**: Lighthouse من Chrome المحلي + curl لكل مسار.
+
+## 9. الأمان
 
 - الباسوردات: PBKDF2-SHA256، ١٠٠ ألف دورة، ملح عشوائي لكل مستخدم.
 - التوكن: JWT موقّع HMAC-SHA256، صلاحية ٣٠ يوم، ومافيش بيانات حساسة جوّاه (بس `uid`).
 - كل استعلام مربوط بـ`user_id` من التوكن — مفيش endpoint بياخد `user_id` من العميل.
 - الأدمن بس يقدر يكتب محتوى؛ أي حد تاني بياخد 403.
 
-## 8. التشغيل محليًا
-
-مفيش build. أي سيرفر ستاتيك بيمشي:
+## 10. النشر
 
 ```bash
-python3 -m http.server 8080   # ثم افتح http://localhost:8080
+node scripts/inline-css.mjs      # يضمّن الـCSS في <head>
+node scripts/bump.mjs 36         # يزوّد ?v=N على index.html وكل import نسبي
+# ارفع index.html + الملفات المتغيرة على main
 ```
 
-الـAPI بيقبل أصل `https://nexora-deploy-dotcom.github.io` بس، فمحليًا هتحتاج تضيف الأصل في `ORIGIN` جوّا `worker/worker.js`.
+- GitHub Pages بيخدم من `main`، والكاش قوي: لازم bump قبل كل نشر، وبعدين اتأكد إن الـ`script[type=module]` المخدوم بياخد `?v=N` الجديد.
+- الـWorker بيتنشر تلقائيًا من Workers Builds مع أي push على `main` (فيه `wrangler.toml`).
 
-## 4. إضافة درس أو مسار جديد (من غير كود)
+## 11. التشغيل محليًا
 
-1. سجّل دخول بحساب دوره `admin` أو `teacher`.
-2. من الشريط السفلي افتح **المحرر** (`#/editor`).
-3. اختار المسار → الدرس. هتلاقي:
-   - عنوان الدرس ومدته بالدقايق.
-   - بلوكات الدرس: حوار، أهداف، عنوان فرعي، تمرين كود، مثال كود، سؤال سريع، قائمة تحقق.
-   - لكل بلوك: نوعه (يتغير من قائمة)، حقوله، وأزرار ↑ ↓ حذف.
-   - زر **معاينة** بيرسم البلوكات بنفس شكل الدرس الحقيقي.
-   - زر **احفظ التعديلات** بينفّذ `PATCH /api/lessons/:id` — التغيير يظهر للطلاب على طول لأن الشاشة بتقرأ من نفس الجدول.
+مفيش build:
 
-### من الـAPI مباشرة
-```
-POST   /api/paths                       {id,name,description}
-POST   /api/paths/:pathId/lessons       {title,minutes,position,body:{blocks:[...]}}
-PATCH  /api/lessons/:id                 {title?,minutes?,body?,published?}
-DELETE /api/lessons/:id
-```
-كلها محتاجة توكن حساب إداري.
-
-### شكل البلوكات (`body.blocks`)
-```json
-[
-  {"type":"objectives","title":"ما ستتعلمه","items":["..."]},
-  {"type":"dialogue","speaker":"teacher","state":"explain","text":"..."},
-  {"type":"subheading","text":"..."},
-  {"type":"exercise","task":"...","instructions":["..."],"starter_code":"...","expected":"..."},
-  {"type":"code_example","lang":"python","lines":["..."]},
-  {"type":"inline_question","prompt":"...","choices":[{"text":"...","correct":true}]},
-  {"type":"checklist","items":["..."]}
-]
+```bash
+python3 -m http.server 8080     # ثم افتح http://localhost:8080/v2/index.html
 ```
 
-## 5. النشر
+الـAPI بيقبل أصل `https://nexora-deploy-dotcom.github.io` بس؛ محليًا ضيف الأصل في `ORIGIN` جوّا `worker.js`.
 
-- **الواجهة**: push على `main` → GitHub Pages (المسار `/v2/`).
-- **الـWorker**: مربوط بـWorkers Builds على نفس الريبو (`wrangler.toml`) — أي تعديل في `worker.js` بيتبني وينشر لوحده.
-- **قبل أي نشر للواجهة**: `node scripts/bump.mjs <n>` — بيزوّد رقم النسخة على `index.html` وعلى كل استيراد نسبي، عشان كاش المتصفح ما يعلّقش نسخة قديمة.
+## 12. أرقام مرجعية (Lighthouse، موبايل)
 
-## 6. المكتبات
-
-مفيش أي مكتبة واجهة. HTML/CSS/JS خام + SVG مرسوم يدوي للشخصيات (٢٠ حالة لكل شخصية، مضمّنة في `src/ui/characters.js`). الخطوط من Google Fonts: IBM Plex Sans Arabic + IBM Plex Sans + JetBrains Mono.
-
-## 7. الاختبارات
-
-- `bash /workspace/rihla-worker/tests/api.sh` — ١٨ اختبار على الـAPI.
-- سكربت حفظ نتيجة الفصل: `POST /api/chapters/:lessonId/result` (أفضل نتيجة، ماسات، عدد محاولات) و`GET /api/chapters`.
+| المقياس | القيمة |
+|---|---|
+| الأداء | ٩٩ |
+| الوصولية | ١٠٠ |
+| FCP | ~١٫٠ ث |
+| LCP | ~٢٫١ ث |
+| TBT | ٢٠–٤٠ مللي |
+| CLS | ٠٫٠١٨–٠٫٠١٩ |
