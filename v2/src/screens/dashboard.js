@@ -1,8 +1,8 @@
-import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js?v=48';
+import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js?v=69';
 // جمع «دروس مكتملة» بصيغة عربية صح — محليًا عشان ما نعتمدش على تصدير جديد في primitives
 const doneLabel = (n) => n === 1 ? 'درس واحد مكتمل' : n === 2 ? 'درسان مكتملان' : n <= 10 ? `${ar(n)} دروس مكتملة` : `${ar(n)} درسًا مكتملًا`;
-import { state, todayMinutes } from '../state.js';
-import { session, contentApi } from '../api.js';
+import { state, todayMinutes } from '../state.js?v=69';
+import { session, contentApi } from '../api.js?v=69';
 
 // المسار اللي الطالب اختاره في الـonboarding (لو مفيش، JavaScript افتراضي)
 const chosenPath = () => {
