@@ -26,11 +26,12 @@
 
   /* type — عربي بوزن ثقيل، لاتيني Archivo بمحور عرض */
   --font-ar:'IBM Plex Sans Arabic','Cairo','Almarai',system-ui,sans-serif;
-  --font-latin:'Archivo',ui-sans-serif,system-ui,sans-serif;
+  --font-latin:'IBM Plex Sans','IBM Plex Sans Arabic',ui-sans-serif,system-ui,sans-serif;
+  --latin-scale:.95;   /* اللاتيني أضخم بصريًا من العربي على نفس الحجم */
   --font-mono:'JetBrains Mono',ui-monospace,monospace;
 
   /* type scale — ديسكتوب */
-  --t-hero:104px;   --lh-hero:1.02;  --w-hero:900; --ls-hero:-.035em; --wd-hero:125%;
+  --t-hero:104px;   --lh-hero:1.1;  --w-hero:900; --ls-hero:-.035em; --wd-hero:125%;
   --t-h:47px;       --lh-h:1.02;    --w-h:900;    --ls-h:-.02em;     --wd-h:112%;
   --t-body:18px;    --lh-body:1.45; --w-body:500;
   --t-input:20px;   --w-input:500;
