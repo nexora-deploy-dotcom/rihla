@@ -1,7 +1,7 @@
-import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=23';
-import { character } from '../ui/characters.js?v=23';
-import { state, completeLesson, signedIn } from '../state.js?v=23';
-import { contentApi, aiApi } from '../api.js?v=23';
+import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=24';
+import { character } from '../ui/characters.js?v=24';
+import { state, completeLesson, signedIn } from '../state.js?v=24';
+import { contentApi, aiApi } from '../api.js?v=24';
 
 const blocks = (l) => Array.isArray(l?.body?.blocks) ? l.body.blocks
   : (Array.isArray(l?.body?.steps) ? l.body.steps : []);
@@ -79,7 +79,23 @@ const checklist = (b) => `<section class="card check" data-check>
 let aiMsgs = [];      // { role, content }
 let aiBusy = false;
 
-const aiText = (t) => mix(String(t)).replace(/`([^`]+)`/g, '<code dir="ltr" style="font-family:var(--font-mono);background:var(--lilac);padding:1px 6px;border-radius:6px;font-size:.92em">$1</code>');
+const aiEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// شرح عربي + كود: البلوكات المنفصلة تتعرض LTR بخط mono، والكود داخل الشرح inline
+const aiInline = (t) => mix(String(t)).replace(/`([^`]+)`/g, '<code dir="ltr" style="font-family:var(--font-mono);background:var(--lilac);padding:1px 6px;border-radius:6px;font-size:.92em">$1</code>').replace(/`/g, '');
+const aiText = (t) => {
+  const src = String(t || '');
+  const out = [];
+  const re = /```([a-z]*)\n?([\s\S]*?)```/g;
+  let last = 0, m;
+  while ((m = re.exec(src)) !== null) {
+    if (m.index > last) out.push(aiInline(src.slice(last, m.index)));
+    const code = m[2].replace(/\s+$/, '');
+    out.push(`<pre dir="ltr" style="margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--ink);color:var(--paper);font-family:var(--font-mono);font-size:13px;line-height:1.7;overflow-x:auto;text-align:left">${aiEsc(code)}</pre>`);
+    last = re.lastIndex;
+  }
+  if (last < src.length) out.push(aiInline(src.slice(last)));
+  return out.join('');
+};
 
 const aiBubble = (m) => `<div class="dialog ${m.role === 'assistant' ? 'teacher' : 'learner'}" data-state="${m.role === 'assistant' ? 'explain' : 'ask'}">
   ${character(m.role === 'assistant' ? 'rafiq' : 'lloyd', m.role === 'assistant' ? 'explain' : 'ask', 64)}
