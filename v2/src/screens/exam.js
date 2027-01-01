@@ -1,7 +1,7 @@
 const iso = s => /[\u0600-\u06FF]/.test(String(s)) ? `<bdi>${s}</bdi>` : `<bdi dir="ltr">${s}</bdi>`;
-import { ar, chip, mix } from '../ui/primitives.js?v=11';
-import { character } from '../ui/characters.js?v=11';
-import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js?v=11';
+import { ar, chip, mix } from '../ui/primitives.js?v=12';
+import { character } from '../ui/characters.js?v=12';
+import { diamondsFor, gradeLabel, passLabel, checkByOutput } from '../exam-logic.js?v=12';
 
 // ٨ أسئلة: تبديل ثابت choice / description — ٤ اختياري + ٤ كود
 const QS = [
