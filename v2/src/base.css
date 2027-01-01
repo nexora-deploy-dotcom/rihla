@@ -76,15 +76,15 @@ img,svg{display:block;max-width:100%}
 }
 .nav{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--paper);border-top:var(--line);
   display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));}
-.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;
-  color:var(--ink-2);font-size:11.5px;font-weight:700;border-radius:12px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;
+  color:var(--ink-2);font-size:12px;font-weight:700;border-radius:12px}
 .nav a[aria-current="page"]{color:var(--ink);background:var(--lilac)}
-.nav .dot{width:20px;height:20px;border-radius:6px;border:1.5px solid currentColor}
+.nav .dot{width:24px;height:24px;border-radius:8px;border:1.5px solid currentColor}
 body{padding-bottom:84px}
 @media (min-width:900px){.nav{display:none}body{padding-bottom:0}}
 
 /* ---------- layout helpers ---------- */
-.section{padding:clamp(28px,5vw,56px) 0 8px}
+.section{padding:clamp(32px,6vw,64px) 0 24px}
 .grid-2{display:grid;gap:20px}
 @media (min-width:820px){.grid-2{grid-template-columns:1.15fr .85fr;align-items:start}}
 .grid-paths{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
@@ -119,14 +119,11 @@ body{padding-bottom:84px}
 /* ---------- كارت التذكرة ---------- */
 .ticket{
   position:relative;background:var(--paper);color:var(--ink);
-  border:var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-ink);
-  padding:34px 30px;overflow:hidden;
+  border:var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-card);
+  padding:28px 24px;overflow:hidden;
 }
-.ticket::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(45deg,var(--violet) 0 1px,#0000 1px 7px);
-  opacity:.085;
-}
+.ticket::before{content:"";position:absolute;inset-inline:0;top:0;height:6px;
+  background:var(--violet);opacity:.9}
 .ticket .inner{position:relative;z-index:1}
 .ticket .head{font-size:var(--t-label);font-weight:800}
 .ticket .title{font-size:var(--t-h);line-height:var(--lh-h);font-weight:var(--w-h);margin-top:8px}
