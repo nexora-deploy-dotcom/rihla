@@ -187,7 +187,8 @@ textarea.editor:focus{border-color:rgb(var(--brand-500)/.6);box-shadow:0 0 0 4px
 @media(min-width:720px){.paths{grid-template-columns:repeat(2,1fr)}}
 .path{display:flex;gap:12px;padding:14px;border-radius:var(--r-md);border:1px solid rgb(var(--line));background:rgb(var(--surface));align-items:flex-start;transition:transform .18s var(--ease),border-color .18s var(--ease)}
 .path:hover{transform:translateY(-2px);border-color:rgb(var(--brand-500)/.45)}
-.path .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;font-size:18px;background:rgb(var(--brand-500)/.12);border:1px solid rgb(var(--brand-500)/.28)}
+.path .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:rgb(var(--t,var(--brand-500))/.14);border:1px solid rgb(var(--t,var(--brand-500))/.34);color:rgb(var(--t,var(--brand-500)))}
+.path .ico b{font-size:13px;font-weight:700;letter-spacing:-.03em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .path h3{font-size:14.5px;font-weight:600}
 .path .sub{font-size:12.5px;color:rgb(var(--ink-soft));margin-top:2px}
 .path .tag{display:inline-block;margin-top:8px;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid rgb(var(--line));color:rgb(var(--ink-faint))}
@@ -211,7 +212,7 @@ textarea.editor:focus{border-color:rgb(var(--brand-500)/.6);box-shadow:0 0 0 4px
 .foot{margin:22px 0 8px;text-align:center}
 .foot button{font-size:12.5px;color:rgb(var(--ink-soft));background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .empty{text-align:center;padding:26px 14px;border:1px dashed rgb(var(--line));border-radius:var(--r-md);margin-top:14px}
-.empty .ic{font-size:26px;margin-bottom:8px}
+.empty .ic{margin-bottom:8px;color:rgb(var(--ink-faint));display:flex;justify-content:center}
 .empty b{display:block;font-size:14px}
 .empty span{font-size:12.5px;color:rgb(var(--ink-soft))}
 
@@ -466,7 +467,12 @@ function viewSkills(){
   <h1 style="font-size:22px">خريطة المهارات</h1>
   <p class="muted" style="font-size:13.5px;margin-top:4px">كل مهارة بتتقاس من دروسها واختباراتها — مش من عدد الساعات.</p>
   <section class="card pad" style="margin-top:16px">
-    ${S.skills.map(s=>`
+    ${S.lessonsDone===0 ? `<div class="empty" style="margin:0">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+      <b>خريطتك فاضية لحد أول درس</b>
+      <span>بعد أول درس بتتفتح أول مهارة، وكل درس بعده بيحرّك المستوى.</span>
+      <div style="margin-top:12px"><button class="btn btn-primary" data-go="lesson">ابدأ أول درس ←</button></div>
+    </div>` : S.skills.map(s=>`
       <div class="skill ${s.v<40?'weak':''}">
         <div class="lbl"><span>${s.name}</span><span class="faint num">${s.v}%</span></div>
         <div class="track"><i data-w="${s.v}"></i></div>
@@ -482,11 +488,11 @@ function viewSkills(){
 
 /* ---------------- welcome + onboarding + paths ---------------- */
 const PATHS = [
-  { id:'python', icon:'🐍', name:'Python', sub:'البرمجة العامة وتحليل البيانات', tag:'الأكثر بداية', lessons:6 },
-  { id:'javascript', icon:'🟨', name:'JavaScript', sub:'تطبيقات الويب والتفاعل', tag:'مطلوب في سوق العمل', lessons:4 },
-  { id:'html', icon:'🧱', name:'HTML', sub:'بنية صفحات الويب', tag:'بداية سهلة', lessons:2 },
-  { id:'css', icon:'🎨', name:'CSS', sub:'التنسيق والتصميم', tag:'', lessons:2 },
-  { id:'cpp', icon:'⚙️', name:'C++', sub:'أساسيات البرمجة المتقدمة', tag:'للمتقدمين', lessons:1 },
+  { id:'python', mono:'Py', tint:'34 211 238', name:'Python', sub:'البرمجة العامة وتحليل البيانات', tag:'الأكثر بداية', lessons:6 },
+  { id:'javascript', mono:'JS', tint:'251 191 36', name:'JavaScript', sub:'تطبيقات الويب والتفاعل', tag:'مطلوب في سوق العمل', lessons:4 },
+  { id:'html', mono:'<>', tint:'248 113 113', name:'HTML', sub:'بنية صفحات الويب', tag:'بداية سهلة', lessons:2 },
+  { id:'css', mono:'#', tint:'139 92 246', name:'CSS', sub:'التنسيق والتصميم', tag:'', lessons:2 },
+  { id:'cpp', mono:'C+', tint:'148 163 184', name:'C++', sub:'أساسيات البرمجة المتقدمة', tag:'للمتقدمين', lessons:1 },
 ];
 
 function viewWelcome(){
@@ -527,7 +533,7 @@ function viewWelcome(){
     <div class="between"><div class="title" style="margin:0">المسارات</div><span class="faint" style="font-size:12px">٥ مسارات</span></div>
     <div class="paths">
       ${PATHS.map(p=>`<button class="path" data-go="onboarding">
-        <span class="ico">${p.icon}</span>
+        <span class="ico" style="--t:${p.tint}"><b>${p.mono}</b></span>
         <span><h3>${p.name}</h3><span class="sub">${p.sub}</span>
         <span class="tag">${p.lessons} دروس${p.tag?' · '+p.tag:''}</span></span>
       </button>`).join('')}
@@ -572,13 +578,13 @@ function viewPaths(){
   <div class="paths">
     ${PATHS.map(p=>`
       <button class="path" data-go="${p.id==='python'?'home':'locked'}">
-        <span class="ico">${p.icon}</span>
+        <span class="ico" style="--t:${p.tint}"><b>${p.mono}</b></span>
         <span><h3>${p.name}</h3><span class="sub">${p.sub}</span>
         <span class="tag">${p.lessons} دروس${p.id==='python'?' · مسارك الحالي':' · مقفول'}</span></span>
       </button>`).join('')}
   </div>
   <div class="empty">
-    <div class="ic">🔒</div>
+    <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>
     <b>باقي المسارات بتفتح بعد شروط الانتقال</b>
     <span>خلّص مستويات مسارك + ٧٠٪ في الاختبار النهائي + مشروع مسلَّم.</span>
   </div>`;
