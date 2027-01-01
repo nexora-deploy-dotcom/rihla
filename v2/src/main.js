@@ -1,14 +1,14 @@
-import { CSS, drawTickets } from './ui/primitives.js?v=14';
-import { topbar, nav } from './ui/shell.js?v=14';
-import { state, loadSession, loadContent } from './state.js?v=14';
-import { contentApi } from './api.js?v=14';
+import { CSS, drawTickets } from './ui/primitives.js?v=15';
+import { topbar, nav } from './ui/shell.js?v=15';
+import { state, loadSession, loadContent } from './state.js?v=15';
+import { contentApi } from './api.js?v=15';
 
-const BUILD = '14'; // يترفع مع كل نشر عشان كاش الموديولات
+const BUILD = '15'; // يترفع مع كل نشر عشان كاش الموديولات
 const style = document.createElement('style');
 style.textContent = CSS;
 document.head.appendChild(style);
 
-const SCREENS = ['welcome', 'auth', 'onboarding', 'dashboard', 'paths', 'lesson', 'exam'];
+const SCREENS = ['welcome', 'auth', 'onboarding', 'dashboard', 'paths', 'lesson', 'exam', 'editor'];
 const mods = {};
 
 async function loadMods() {
