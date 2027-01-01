@@ -1,4 +1,4 @@
-import { ticket, bar, chip, btn } from '../ui/primitives.js';
+import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js';
 import { state, todayMinutes } from '../state.js';
 import { session } from '../api.js';
 
@@ -28,11 +28,11 @@ export const render = () => {
     <div class="between" style="align-items:flex-start;gap:16px">
       <div>
         <div class="fine">${user ? 'حسابك' : 'زائر'}</div>
-        <h1 class="section-type" style="margin-top:8px">أهلًا ${user ? (user.name || '') : ''}</h1>
+        <h1 class="section-type" style="margin-top:8px">${user && user.name ? `أهلًا يا ${user.name}` : 'أهلًا بيك'}</h1>
       </div>
       <div class="row" style="gap:10px;flex-wrap:wrap">
-        ${chip(`${totals.xp} XP`, 'yolk')}
-        ${chip(`${totals.lessons_done} درس مكتمل`)}
+        ${chip(`${ar(totals.xp)} XP`, 'yolk')}
+        ${chip(totals.lessons_done ? `${lessonsLabel(totals.lessons_done)} مكتمل` : 'لسه ما بدأتش')}
       </div>
     </div>
 
@@ -42,13 +42,13 @@ export const render = () => {
 
     <div class="grid-2" style="margin-top:24px">
       ${firstRun
-        ? ticket({ head: 'أول خطوة', title: next ? next.title : 'ابدأ بمسار Python', meta: next ? `الأساسيات · ${next.minutes} دقيقة` : 'اختار مسارك الأول', code: 'RHL-FIRST-01', cut: '58%' })
-        : ticket({ head: 'كمّل من حيث وقفت', title: next ? next.title : 'الدرس الجاي', meta: next ? `${next.minutes} دقيقة · الدرس ${next.position}` : '', code: 'RHL-NEXT', cut: '58%' })}
+        ? ticket({ head: 'أول خطوة', title: next ? next.title : 'ابدأ بمسار Python', meta: next ? `الأساسيات · ${minutesLabel(next.minutes)}` : 'اختار مسارك الأول', code: 'RHL-FIRST-01', cut: '58%' })
+        : ticket({ head: 'كمّل من حيث وقفت', title: next ? next.title : 'الدرس الجاي', meta: next ? `${minutesLabel(next.minutes)} · الدرس ${ar(next.position)}` : '', code: 'RHL-NEXT', cut: '58%' })}
       <div class="card">
         <h3>هدف النهاردة</h3>
-        <p class="sub">${today} من ${goal} دقيقة</p>
+        <p class="sub">${ar(today)} من ${ar(goal)} دقيقة</p>
         <div style="margin-top:18px">${bar(pct)}</div>
-        <div class="row" style="gap:10px;margin-top:16px">${chip(pct + '٪', pct >= 100 ? 'yolk' : '')}</div>
+        <div class="row" style="gap:10px;margin-top:16px">${chip(ar(pct) + '٪', pct >= 100 ? 'yolk' : '')}</div>
         <div style="margin-top:22px">${next ? `<a class="btn btn-primary" href="#/lesson/${next.id}" style="width:100%">${firstRun ? 'ابدأ أول درس' : 'كمّل الدرس'}</a>` : ''}</div>
       </div>
     </div>
@@ -59,7 +59,7 @@ export const render = () => {
         <div class="week">
           ${w.map(d => `<div class="d ${d.today ? 'today' : ''}"><i data-h="${Math.round(d.min / max * 100)}"></i><span>${d.label}</span></div>`).join('')}
         </div>
-        <p class="sub" style="margin-top:12px">${w.reduce((a, b) => a + b.min, 0)} دقيقة تعلّم هذا الأسبوع</p>
+        <p class="sub" style="margin-top:12px">${minutesLabel(w.reduce((a, b) => a + b.min, 0))} تعلّم هذا الأسبوع</p>
       </div>
       <div class="card">
         <h3>الخطوة الجاية</h3>
