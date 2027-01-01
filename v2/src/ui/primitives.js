@@ -113,3 +113,11 @@ export const ticket = ({ head = 'الدرس', title = '', meta = '', code = '' }
       ${code ? `<div class="code">${code}</div>` : ''}
     </div>
   </article>`;
+
+// يعزل أي مقطع لاتيني/كودي جوه نص عربي عشان اتجاهه ما يتقلبش (range(5) مش (5)range)
+export function mix(s) {
+  return String(s == null ? '' : s).replace(
+    /[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*(?:\([^)]*\))?/g,
+    m => `<bdi dir="ltr">${m}</bdi>`
+  );
+}
