@@ -1,4 +1,4 @@
-import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js';
+import { ticket, bar, chip, btn, ar, minutesLabel, lessonsLabel } from '../ui/primitives.js?v=48';
 import { state, todayMinutes } from '../state.js';
 import { session, contentApi } from '../api.js';
 
