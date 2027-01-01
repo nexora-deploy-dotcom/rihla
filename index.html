@@ -120,7 +120,9 @@ a{color:inherit;text-decoration:none}
 .week{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:8px}
 .week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
 .week .d i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:rgb(var(--brand-500)/.35);height:0;transition:height .8s var(--ease)}
-.week .d.today i{background:rgb(var(--brand-500));box-shadow:0 0 18px -4px rgb(var(--brand-500)/.8)}
+.week .d.today i{background:rgb(var(--brand-500)/.35);box-shadow:none}
+.week .d.today span{color:rgb(var(--brand-400));font-weight:600}
+.week .d.today span::after{content:'';display:block;width:4px;height:4px;border-radius:50%;background:rgb(var(--brand-500));margin:4px auto 0}
 .week .d span{font-size:11px;color:rgb(var(--ink-faint))}
 
 /* ---------- lesson view ---------- */
