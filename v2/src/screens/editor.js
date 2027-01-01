@@ -1,9 +1,9 @@
 // محرر الدروس — تعديل العنوان والدقايق وبلوكات الدرس من غير كود.
 // الحفظ بيستخدم PATCH /api/lessons/:id (متاح للأدوار الإدارية بس).
-import { chip, ar, mix } from '../ui/primitives.js?v=29';
-import { character } from '../ui/characters.js?v=29';
-import { session } from '../api.js?v=29';
-import { contentApi } from '../api.js?v=29';
+import { chip, ar, mix } from '../ui/primitives.js?v=30';
+import { character } from '../ui/characters.js?v=30';
+import { session } from '../api.js?v=30';
+import { contentApi } from '../api.js?v=30';
 
 const TYPES = [
   ['dialogue', 'حوار'],
@@ -172,7 +172,7 @@ export const render = () => {
     <div class="between" style="flex-wrap:wrap;gap:10px">
       <div><div class="fine">محرر الدرس</div><h1 class="section-type" style="margin-top:8px">${draft.title || 'درس بدون عنوان'}</h1></div>
       <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
-        ${isDirty() ? chip('تغييرات مش محفوظة', 'lilac') : ''}
+        <span id="dirtyHost">${isDirty() ? chip('تغييرات مش محفوظة', 'lilac') : ''}</span>
         ${undo ? '<button class="btn btn-ghost" id="undo">تراجع</button>' : ''}
         <button class="btn btn-ghost" id="togglePreview">${preview ? 'إخفاء المعاينة' : 'معاينة'}</button>
         <button class="btn btn-primary" id="save" ${isDirty() ? '' : 'disabled'}>احفظ التعديلات</button>
@@ -282,9 +282,17 @@ const bind = (root, params) => {
     if (el) el.remove();
   };
 
+  // بعد أي كتابة: نحدّث زر الحفظ والشيب في نفس المكان (من غير إعادة رسم تفقد التركيز)
+  const refreshHeader = () => {
+    const save = root.querySelector('#save');
+    if (save) save.disabled = !isDirty();
+    const host = root.querySelector('#dirtyHost');
+    if (host) host.innerHTML = isDirty() ? chip('تغييرات مش محفوظة', 'lilac') : '';
+  };
+
   root.addEventListener('input', (e) => {
     const t = e.target;
-    if (t.matches('[data-f]')) { sync(t); clearError(); }
+    if (t.matches('[data-f]')) { sync(t); clearError(); refreshHeader(); }
   });
 
   root.addEventListener('change', (e) => {
