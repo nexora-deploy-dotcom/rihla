@@ -3,7 +3,7 @@ import { topbar, nav } from './ui/shell.js';
 import { state, loadSession, loadContent } from './state.js';
 import { contentApi } from './api.js';
 
-const BUILD = '57'; // يترفع مع كل نشر عشان كاش الموديولات
+const BUILD = '58'; // يترفع مع كل نشر عشان كاش الموديولات
 const style = document.createElement('style');
 style.textContent = CSS;
 document.head.appendChild(style);
