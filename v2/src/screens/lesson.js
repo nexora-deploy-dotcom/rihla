@@ -1,7 +1,7 @@
-import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=11';
-import { character } from '../ui/characters.js?v=11';
-import { state, completeLesson, signedIn } from '../state.js?v=11';
-import { contentApi } from '../api.js?v=11';
+import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=12';
+import { character } from '../ui/characters.js?v=12';
+import { state, completeLesson, signedIn } from '../state.js?v=12';
+import { contentApi } from '../api.js?v=12';
 
 const blocks = (l) => Array.isArray(l?.body?.blocks) ? l.body.blocks
   : (Array.isArray(l?.body?.steps) ? l.body.steps : []);
