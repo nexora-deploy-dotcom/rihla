@@ -1,7 +1,7 @@
-import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=20';
-import { character } from '../ui/characters.js?v=20';
-import { state, completeLesson, signedIn } from '../state.js?v=20';
-import { contentApi, aiApi } from '../api.js?v=20';
+import { chip, ar, minutesLabel, mix } from '../ui/primitives.js?v=21';
+import { character } from '../ui/characters.js?v=21';
+import { state, completeLesson, signedIn } from '../state.js?v=21';
+import { contentApi, aiApi } from '../api.js?v=21';
 
 const blocks = (l) => Array.isArray(l?.body?.blocks) ? l.body.blocks
   : (Array.isArray(l?.body?.steps) ? l.body.steps : []);
@@ -79,9 +79,11 @@ const checklist = (b) => `<section class="card check" data-check>
 let aiMsgs = [];      // { role, content }
 let aiBusy = false;
 
+const aiText = (t) => mix(String(t)).replace(/`([^`]+)`/g, '<code dir="ltr" style="font-family:var(--font-mono);background:var(--lilac);padding:1px 6px;border-radius:6px;font-size:.92em">$1</code>');
+
 const aiBubble = (m) => `<div class="dialog ${m.role === 'assistant' ? 'teacher' : 'learner'}" data-state="${m.role === 'assistant' ? 'explain' : 'ask'}">
   ${character(m.role === 'assistant' ? 'rafiq' : 'lloyd', m.role === 'assistant' ? 'explain' : 'ask', 64)}
-  <div class="bubble ${m.role === 'assistant' ? 'b-teacher' : 'b-learner'}">${mix(m.content)}</div>
+  <div class="bubble ${m.role === 'assistant' ? 'b-teacher' : 'b-learner'}">${aiText(m.content)}</div>
 </div>`;
 
 const aiPanel = () => `<section class="card" id="aiPanel" style="margin-top:18px">
