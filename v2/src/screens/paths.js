@@ -2,8 +2,9 @@ import { state, loadContent } from '../state.js';
 import { chip, ar, lessonsLabel, mix } from '../ui/primitives.js?v=48';
 // أيقونة المسار: مربع ملوّن بلون المسار + الحروف الأولى — بدل كارت نص بس
 const ICON = { python: 'Py', javascript: 'JS', html: '<>', css: '#', cpp: 'C++' };
+const TINT = { cpp: '180 60 120', python: '60 140 220', javascript: '200 160 40', html: '200 90 60', css: '108 60 224' };
 const iconTile = (id, tint) => `<span style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
-  background:rgba(${tint || '108 60 224'} / .12);color:rgb(${tint || '108 60 224'});
+  background:rgba(${tint || TINT[id] || '108 60 224'} / .12);color:rgb(${tint || TINT[id] || '108 60 224'});
   font-family:var(--font-mono);font-size:17px;font-weight:700;flex:0 0 auto"><bdi dir="ltr">${ICON[id] || id.slice(0, 2).toUpperCase()}</bdi></span>`;
 
 export const render = () => `
