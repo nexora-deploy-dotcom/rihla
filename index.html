@@ -106,8 +106,8 @@ a{color:inherit;text-decoration:none}
 .ring circle{fill:none;stroke-width:10;stroke-linecap:round}
 .ring .track{stroke:rgb(var(--line))}
 .ring .val{stroke:url(#grad);stroke-dasharray:326;stroke-dashoffset:326;transition:stroke-dashoffset 1.2s var(--ease)}
-.ring .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;line-height:1}
-.ring .label .big{font-size:24px;font-weight:600}
+.ring .label{position:absolute;inset:0;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:2px;white-space:nowrap;line-height:1;direction:ltr}
+.ring .label .big{font-size:24px;font-weight:600;min-width:1ch;text-align:center}
 .ring .label .pct{font-size:13px;font-weight:500;color:rgb(var(--ink-soft));margin-top:3px}
 
 .skill{margin-bottom:14px}
@@ -314,6 +314,7 @@ function viewHome(){
   const pct = Math.min(100, Math.round(S.todayMin/S.goalMin*100));
   const ring = 326 - 326*(pct/100);
   const weak = [...S.skills].sort((a,b)=>a.v-b.v)[0];
+  const firstRun = S.lessonsDone === 0;
   return `
   <div class="between tophead" style="align-items:flex-start">
     <div class="greet"><span class="hello">أهلًا ${S.name} 👋</span><small>خطوة واحدة النهاردة، وخلاص.</small></div>
@@ -323,12 +324,26 @@ function viewHome(){
     </div>
   </div>
 
+  ${firstRun ? `
+  <section class="resume" style="margin-top:16px">
+    <div class="eyebrow">أول خطوة</div>
+    <h2>المتغيرات: أول متغير في بايثون</h2>
+    <div class="meta">
+      <span>الأساسيات</span>
+      <span>٨ دقايق</span>
+      <span>الدرس ١ من ٦</span>
+    </div>
+    <div class="between" style="margin-top:16px">
+      <span class="faint" style="font-size:12.5px">لسه ما بدأتش — أول درس بياخد ٨ دقايق بس</span>
+      <button class="btn btn-primary" data-go="lesson">ابدأ أول درس ←</button>
+    </div>
+  </section>` : `
   <section class="resume" style="margin-top:16px">
     <div class="eyebrow">كمّل من حيث وقفت</div>
     <h2>${S.lesson.title}</h2>
     <div class="meta">
-      <span>📘 ${S.lesson.module}</span>
-      <span>⏱ ${S.lesson.minutes} دقيقة</span>
+      <span>${S.lesson.module}</span>
+      <span>${S.lesson.minutes} دقيقة</span>
       <span>الدرس ${S.lesson.idx} من ${S.lesson.total}</span>
     </div>
     <div class="bar"><i id="resumeBar"></i></div>
@@ -336,7 +351,7 @@ function viewHome(){
       <span class="faint" style="font-size:12.5px">اتقفل ٤٥٪ من المسار</span>
       <button class="btn btn-primary" data-go="lesson">كمّل الدرس ←</button>
     </div>
-  </section>
+  </section>`}
 
   <div class="grid two">
     <section class="card pad">
@@ -350,7 +365,7 @@ function viewHome(){
             <circle class="track" cx="59" cy="59" r="52"/>
             <circle class="val" cx="59" cy="59" r="52" id="ringVal" stroke-dashoffset="${ring}"/>
           </svg>
-          <div class="label"><span class="big num" id="goalPct">0</span><span class="pct">%</span></div>
+          <div class="label" dir="ltr"><span class="big num" id="goalPct">0</span><span class="pct">%</span></div>
         </div>
         <div>
           <div style="font-size:13.5px;color:rgb(var(--ink-soft))">
@@ -368,16 +383,20 @@ function viewHome(){
       <div class="between"><div class="title" style="margin:0">خريطة مهاراتك</div>
         <button class="faint" style="font-size:12.5px" data-go="skills">الكل ←</button></div>
       <div style="margin-top:14px">
-        ${S.skills.slice(0,4).map(s=>`
+        ${firstRun ? `<div class="empty" style="margin:0">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <b>لسه مفيش مهارات</b>
+          <span>أول درس بيفتح أول مهارة في الخريطة.</span>
+        </div>` : S.skills.slice(0,4).map(s=>`
           <div class="skill ${s.v<40?'weak':''}">
             <div class="lbl"><span>${s.name}</span><span class="faint num">${s.v}%</span></div>
             <div class="track"><i data-w="${s.v}"></i></div>
           </div>`).join('')}
       </div>
-      <div class="card" style="margin-top:4px;padding:12px;background:rgb(var(--accent-500)/.08);border-color:rgb(var(--accent-500)/.3)">
+      ${firstRun ? '' : `<div class="card" style="margin-top:4px;padding:12px;background:rgb(var(--accent-500)/.08);border-color:rgb(var(--accent-500)/.3)">
         <div style="font-size:12.5px;font-weight:600;color:rgb(var(--accent-400))">اقتراح مبني على أدائك</div>
         <p style="font-size:13px;margin-top:4px">أضعف مهارة عندك <b>${weak.name}</b> — درس واحد مركز يرفعها ٢٠٪.</p>
-      </div>
+      </div>`}
     </section>
   </div>
 
@@ -385,9 +404,9 @@ function viewHome(){
     <section class="card pad">
       <div class="title">نشاط الأسبوع</div>
       <div class="week" id="week">
-        ${S.week.map((v,i)=>`<div class="d ${i===6?'today':''}"><i data-h="${Math.max(8,Math.min(100,v*2.6))}"></i><span>${S.days[i]}</span></div>`).join('')}
+        ${(firstRun ? S.week.map(()=>0) : S.week).map((v,i)=>`<div class="d ${i===6?'today':''}"><i data-h="${Math.max(8,Math.min(100,v*2.6))}"></i><span>${S.days[i]}</span></div>`).join('')}
       </div>
-      <div class="faint" style="font-size:12px;margin-top:10px">${S.week.reduce((a,b)=>a+b,0)} دقيقة تعلّم هذا الأسبوع</div>
+      <div class="faint" style="font-size:12px;margin-top:10px">${(firstRun ? 0 : S.week.reduce((a,b)=>a+b,0))} دقيقة تعلّم هذا الأسبوع</div>
     </section>
 
     <section class="card pad">
@@ -734,6 +753,8 @@ function afterOnboarding(){
   if(nx) nx.onclick = ()=>{
     if(ob.step < 3){ ob.step++; render('onboarding'); return; }
     S.onboarded = true; S.goal = ob.goal; S.level = ob.level; S.goalMin = ob.time.includes('١٥')?15:(ob.time.includes('٦٠')?60:30);
+    S.xp = 0; S.streak = 0; S.todayMin = 0; S.lessonsDone = 0;
+    S.skills = S.skills.map(k=>({name:k.name, v:0}));
     save(); render('home'); toast('خطتك جاهزة — يلا نبدأ 👌');
   };
 }
