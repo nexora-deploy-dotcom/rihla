@@ -11,5 +11,5 @@ export const AVATARS = {
 // نستخدم صورة واحدة لكل الشخصيتين لحد ما رسمة لويد تيجي.
 export const character = (who = 'rafiq', _state = 'explain', size = 72) => {
   const src = AVATARS[who] || AVATARS.rafiq;
-  return `<img class="char" src="${src}" alt="" width="${size}" height="${size}" decoding="async" style="width:${size}px;height:${size}px;object-fit:contain" />`;
+  return `<img class="char" src="${src}" alt="" width="${size}" height="${size}" decoding="async" onerror="this.style.display='none'" style="width:${size}px;height:${size}px;object-fit:contain" />`;
 };
