@@ -1,9 +1,9 @@
 // محرر الدروس — تعديل العنوان والدقايق وبلوكات الدرس من غير كود.
 // الحفظ بيستخدم PATCH /api/lessons/:id (متاح للأدوار الإدارية بس).
-import { chip, ar, mix } from '../ui/primitives.js?v=16';
-import { character } from '../ui/characters.js?v=16';
-import { session } from '../api.js?v=16';
-import { contentApi } from '../api.js?v=16';
+import { chip, ar, mix } from '../ui/primitives.js?v=28';
+import { character } from '../ui/characters.js?v=28';
+import { session } from '../api.js?v=28';
+import { contentApi } from '../api.js?v=28';
 
 const TYPES = [
   ['dialogue', 'حوار'],
@@ -22,6 +22,9 @@ let paths = [];        // للاختيار
 let status = '';       // '' | 'saving' | 'saved' | 'error'
 let errorText = '';
 let preview = false;
+let savedJson = '';    // آخر حالة محفوظة — للمقارنة
+let undo = null;       // آخر خطوة (حذف/ترتيب) للتراجع
+let guardsOn = false;  // حماية من الخروج بتغييرات مش محفوظة
 
 const isAdmin = () => {
   const role = (session.user && session.user.role) || '';
@@ -168,9 +171,11 @@ export const render = () => {
   return `<main class="wrap"><section class="section">
     <div class="between" style="flex-wrap:wrap;gap:10px">
       <div><div class="fine">محرر الدرس</div><h1 class="section-type" style="margin-top:8px">${draft.title || 'درس بدون عنوان'}</h1></div>
-      <div class="row" style="gap:10px">
+      <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
+        ${isDirty() ? chip('تغييرات مش محفوظة', 'lilac') : ''}
+        ${undo ? '<button class="btn btn-ghost" id="undo">تراجع</button>' : ''}
         <button class="btn btn-ghost" id="togglePreview">${preview ? 'إخفاء المعاينة' : 'معاينة'}</button>
-        <button class="btn btn-primary" id="save">احفظ التعديلات</button>
+        <button class="btn btn-primary" id="save" ${isDirty() ? '' : 'disabled'}>احفظ التعديلات</button>
       </div>
     </div>
     ${status === 'saved' ? '<p class="fine" style="margin-top:12px;color:var(--ink-2)">اتحفظ ✓</p>' : ''}
@@ -195,6 +200,23 @@ export const render = () => {
     ${previewHtml}
   </section></main>`;
 };
+
+const snapshot = () => (draft ? JSON.stringify({
+  title: draft.title, minutes: draft.minutes, blocks: draft.blocks.map(toContent)
+}) : '');
+const isDirty = () => !!draft && snapshot() !== savedJson;
+
+// تحقق قبل الحفظ: أخطاء واضحة بالعربي بدل ما يتحفظ درس مكسور
+function validate() {
+  if (!String(draft.title || '').trim()) return 'الدرس محتاج عنوان.';
+  if (!draft.blocks.length) return 'الدرس لازم يكون فيه بلوك واحد على الأقل.';
+  const emptyDialogue = draft.blocks.some(b => b.type === 'dialogue' && !String(b.text || '').trim());
+  if (emptyDialogue) return 'في بلوك حوار من غير نص — اكتبه أو احذف البلوك.';
+  const badQuestion = draft.blocks.some(b => b.type === 'inline_question' &&
+    !(toContent(b).choices || []).some(c => c.correct));
+  if (badQuestion) return 'في سؤال سريع من غير اختيار صحيح — علّم الصح بكتابة «| صح» بعده.';
+  return '';
+}
 
 const newBlock = (type) => {
   if (type === 'dialogue') return { type, speaker: 'teacher', state: 'explain', text: '' };
@@ -236,6 +258,8 @@ export const load = async (params) => {
       minutes: l.minutes || 8,
       blocks: (Array.isArray(l.body && l.body.blocks) ? l.body.blocks : []).map(b => ({ ...b }))
     };
+    savedJson = snapshot();
+    undo = null;
   } catch (e) {
     draft = null;
     errorText = 'الدرس مش موجود أو مش متاح لحسابك.';
@@ -280,10 +304,15 @@ const bind = (root, params) => {
     if (act) {
       const bi = Number(act.getAttribute('data-bi'));
       const a = act.getAttribute('data-act');
+      undo = { blocks: JSON.parse(JSON.stringify(draft.blocks)) };
       if (a === 'del') draft.blocks.splice(bi, 1);
       if (a === 'up' && bi > 0) [draft.blocks[bi - 1], draft.blocks[bi]] = [draft.blocks[bi], draft.blocks[bi - 1]];
       if (a === 'down' && bi < draft.blocks.length - 1) [draft.blocks[bi + 1], draft.blocks[bi]] = [draft.blocks[bi], draft.blocks[bi + 1]];
       rerender(root, params);
+      return;
+    }
+    if (e.target.closest('#undo')) {
+      if (undo) { draft.blocks = undo.blocks; undo = null; rerender(root, params); }
       return;
     }
     if (e.target.closest('#togglePreview')) {
@@ -292,12 +321,16 @@ const bind = (root, params) => {
       return;
     }
     if (e.target.closest('#save')) {
+      const bad = validate();
+      if (bad) { status = 'error'; errorText = bad; rerender(root, params); return; }
       status = 'saving'; errorText = '';
       rerender(root, params);
       try {
         const body = { blocks: draft.blocks.map(toContent) };
         await contentApi.updateLesson(draft.id, { title: draft.title, minutes: Number(draft.minutes) || 8, body });
         status = 'saved';
+        savedJson = snapshot();
+        undo = null;
       } catch (err) {
         status = 'error';
         errorText = String((err && err.message) || '').slice(0, 140);
@@ -325,6 +358,19 @@ export const mount = (root, params) => {
     return;
   }
   bind(root.querySelector('main') || root, params);
+  if (!guardsOn) {
+    guardsOn = true;
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#/"]');
+      if (!a || !isDirty()) return;
+      if (!window.confirm('فيه تغييرات مش محفوظة — تحب تسيب الصفحة؟')) {
+        e.preventDefault(); e.stopPropagation();
+      }
+    }, true);
+    window.addEventListener('beforeunload', (e) => {
+      if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
 };
 
 function rerender(root, params) {
