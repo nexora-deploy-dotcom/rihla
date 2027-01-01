@@ -101,7 +101,9 @@ a{color:inherit;text-decoration:none}
 .ring circle{fill:none;stroke-width:10;stroke-linecap:round}
 .ring .track{stroke:rgb(var(--line))}
 .ring .val{stroke:url(#grad);stroke-dasharray:326;stroke-dashoffset:326;transition:stroke-dashoffset 1.2s var(--ease)}
-.ring .label{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:20px;font-weight:600}
+.ring .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;line-height:1}
+.ring .label .big{font-size:24px;font-weight:600}
+.ring .label .pct{font-size:13px;font-weight:500;color:rgb(var(--ink-soft));margin-top:3px}
 
 .skill{margin-bottom:14px}
 .skill .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
@@ -155,7 +157,43 @@ textarea.editor:focus{border-color:rgb(var(--brand-500)/.6);box-shadow:0 0 0 4px
 .toast{position:fixed;inset-inline:0;bottom:80px;display:flex;justify-content:center;z-index:70;pointer-events:none}
 .toast div{background:rgb(var(--elevated));border:1px solid rgb(var(--brand-500)/.4);border-radius:14px;padding:10px 16px;
   font-size:13.5px;font-weight:500;box-shadow:var(--glow);animation:rise .3s var(--ease) both}
+
 .hide{display:none!important}
+.hero{position:relative;overflow:hidden;padding:34px 0 10px}
+.hero h1{font-size:30px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
+.hero p.lead{color:rgb(var(--ink-soft));font-size:15px;margin-top:10px;max-width:46ch}
+.hero .cta{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.hero .proof{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;font-size:12.5px;color:rgb(var(--ink-faint))}
+.window{margin-top:22px;border-radius:var(--r-lg);border:1px solid rgb(var(--line));background:rgb(6 10 18);overflow:hidden;box-shadow:0 20px 60px -30px rgb(var(--brand-500)/.6)}
+.window .bar3{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid rgb(var(--line));align-items:center}
+.window .bar3 i{width:9px;height:9px;border-radius:50%;background:rgb(var(--line));display:block}
+.window pre{margin:0;padding:14px;direction:ltr;text-align:left;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.9;color:#dbe6f5;white-space:pre-wrap}
+.window .cursor{display:inline-block;width:7px;height:14px;background:rgb(var(--brand-500));vertical-align:-2px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.steps3{display:grid;gap:10px;margin-top:14px}
+@media(min-width:720px){.steps3{grid-template-columns:repeat(3,1fr)}}
+.step-card{padding:16px;border-radius:var(--r-md);border:1px solid rgb(var(--line));background:rgb(var(--surface))}
+.step-card b{display:block;font-size:13px;margin-bottom:4px}
+.step-card span{font-size:12.5px;color:rgb(var(--ink-soft))}
+.step-num{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:700;color:rgb(var(--brand-400));background:rgb(var(--brand-500)/.12);border:1px solid rgb(var(--brand-500)/.3);margin-bottom:8px}
+.paths{display:grid;gap:12px;margin-top:14px}
+@media(min-width:720px){.paths{grid-template-columns:repeat(2,1fr)}}
+.path{display:flex;gap:12px;padding:14px;border-radius:var(--r-md);border:1px solid rgb(var(--line));background:rgb(var(--surface));align-items:flex-start;transition:transform .18s var(--ease),border-color .18s var(--ease)}
+.path:hover{transform:translateY(-2px);border-color:rgb(var(--brand-500)/.45)}
+.path .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;font-size:18px;background:rgb(var(--brand-500)/.12);border:1px solid rgb(var(--brand-500)/.28)}
+.path h3{font-size:14.5px;font-weight:600}
+.path .sub{font-size:12.5px;color:rgb(var(--ink-soft));margin-top:2px}
+.path .tag{display:inline-block;margin-top:8px;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid rgb(var(--line));color:rgb(var(--ink-faint))}
+.choice{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.choice button{text-align:right;padding:15px;border-radius:var(--r-md);border:1px solid rgb(var(--line));background:rgb(var(--surface));font-size:14px;transition:border-color .16s var(--ease),transform .16s var(--ease)}
+.choice button:hover{border-color:rgb(var(--brand-500)/.5);transform:translateX(-2px)}
+.choice button.on{border-color:rgb(var(--brand-500));background:rgb(var(--brand-500)/.10)}
+.choice button small{display:block;color:rgb(var(--ink-soft));font-size:12px;margin-top:2px}
+.empty{text-align:center;padding:26px 14px;border:1px dashed rgb(var(--line));border-radius:var(--r-md);margin-top:14px}
+.empty .ic{font-size:26px;margin-bottom:8px}
+.empty b{display:block;font-size:14px}
+.empty span{font-size:12.5px;color:rgb(var(--ink-soft))}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -181,9 +219,10 @@ textarea.editor:focus{border-color:rgb(var(--brand-500)/.6);box-shadow:0 0 0 4px
 <main class="wrap page" id="app"></main>
 
 <nav class="nav" id="nav">
-  <button class="on" data-go="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>الرئيسية</button>
+  <button data-go="paths"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>الرئيسية</button>
   <button data-go="lesson"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M4 9h16"/></svg>الدرس</button>
   <button data-go="skills"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>المهارات</button>
+  <button data-go="paths"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/></svg>المسارات</button>
 </nav>
 
 <script>
@@ -217,7 +256,7 @@ const store = {
   set(v){ try{ localStorage.setItem('rihla:proto', JSON.stringify(v)) }catch(e){} }
 };
 Object.assign(S, store.get()||{});
-const save = () => store.set({xp:S.xp,streak:S.streak,todayMin:S.todayMin,lessonsDone:S.lessonsDone});
+const save = () => store.set({xp:S.xp,streak:S.streak,todayMin:S.todayMin,lessonsDone:S.lessonsDone,onboarded:S.onboarded,goal:S.goal,level:S.level,goalMin:S.goalMin});
 
 /* عدّاد ناعم للأرقام (بديل NumberFlow في هذا النموذج) */
 function countUp(el, to, dur=900){
@@ -289,7 +328,7 @@ function viewHome(){
             <circle class="track" cx="59" cy="59" r="52"/>
             <circle class="val" cx="59" cy="59" r="52" id="ringVal" stroke-dashoffset="${ring}"/>
           </svg>
-          <div class="label"><span class="num" id="goalPct">0</span>%</div>
+          <div class="label"><span class="big num" id="goalPct">0</span><span class="pct">%</span></div>
         </div>
         <div>
           <div style="font-size:13.5px;color:rgb(var(--ink-soft))">
@@ -419,15 +458,118 @@ function viewSkills(){
   </section>`;
 }
 
+
+/* ---------------- welcome + onboarding + paths ---------------- */
+const PATHS = [
+  { id:'python', icon:'🐍', name:'Python', sub:'البرمجة العامة وتحليل البيانات', tag:'الأكثر بداية', lessons:6 },
+  { id:'javascript', icon:'🟨', name:'JavaScript', sub:'تطبيقات الويب والتفاعل', tag:'مطلوب في سوق العمل', lessons:4 },
+  { id:'html', icon:'🧱', name:'HTML', sub:'بنية صفحات الويب', tag:'بداية سهلة', lessons:2 },
+  { id:'css', icon:'🎨', name:'CSS', sub:'التنسيق والتصميم', tag:'', lessons:2 },
+  { id:'cpp', icon:'⚙️', name:'C++', sub:'أساسيات البرمجة المتقدمة', tag:'للمتقدمين', lessons:1 },
+];
+
+function viewWelcome(){
+  return `
+  <section class="hero">
+    <h1>اتعلّم البرمجة بالعربي<br/>وكمّل للآخر — مش لحد أول صعوبة.</h1>
+    <p class="lead">مسارات واضحة، دروس بتتكتب كود جوّاها، ومحرر بيشتغل في متصفحك. كل شاشة بتقولك خطوتك الجاية بالظبط.</p>
+    <div class="cta">
+      <button class="btn btn-primary" data-go="onboarding">ابدأ في ٣ دقايق ←</button>
+      <button class="btn btn-ghost" data-go="lesson">شوف درس تجريبي</button>
+    </div>
+    <div class="proof"><span>٥ مسارات</span><span>·</span><span>محرر كود حقيقي</span><span>·</span><span>تقدّمك محفوظ على جهازك</span></div>
+
+    <div class="window">
+      <div class="bar3"><i></i><i></i><i></i><span style="margin-inline-start:auto;font-size:11px;color:rgb(var(--ink-faint))">lesson_04.py</span></div>
+      <pre><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>):
+    <span class="fn">print</span>(<span class="str">"خطوة"</span>, i)
+
+<span class="com"># 0 خطوة</span>
+<span class="com"># 1 خطوة</span>
+<span class="com"># 2 خطوة</span><span class="cursor"></span></pre>
+    </div>
+  </section>
+
+  <section class="card pad" style="margin-top:18px">
+    <div class="title">إزاي بتمشي</div>
+    <div class="steps3">
+      <div class="step-card"><div class="step-num">١</div><b>اختار مسارك</b><span>مسار واحد في الأول، وبنفتح التالي لما تخلص شروطه.</span></div>
+      <div class="step-card"><div class="step-num">٢</div><b>اتعلّم بالممارسة</b><span>شرح قصير ← كود بتكتبه ← تصحيح فوري.</span></div>
+      <div class="step-card"><div class="step-num">٣</div><b>كمّل من حيث وقفت</b><span>كل مرة تفتح، بنوديك على الخطوة الجاية على طول.</span></div>
+    </div>
+  </section>
+
+  <section style="margin-top:18px">
+    <div class="between"><div class="title" style="margin:0">المسارات</div><span class="faint" style="font-size:12px">٥ مسارات</span></div>
+    <div class="paths">
+      ${PATHS.map(p=>`<button class="path" data-go="onboarding">
+        <span class="ico">${p.icon}</span>
+        <span><h3>${p.name}</h3><span class="sub">${p.sub}</span>
+        <span class="tag">${p.lessons} دروس${p.tag?' · '+p.tag:''}</span></span>
+      </button>`).join('')}
+    </div>
+  </section>
+
+  <p class="faint" style="font-size:12px;text-align:center;margin-top:22px">نسخة أولى قيد التطوير — الحسابات وقاعدة البيانات والمناهج الكاملة في الطريق.</p>`;
+}
+
+let ob = { step:0, goal:'', level:'', path:'', time:'' };
+function viewOnboarding(){
+  const steps = [
+    { q:'إيه هدفك من التعلّم؟', key:'goal', opts:[['شغل أو تدريب','عايز أبدأ أشتغل بالبرمجة'],['دراسة','مشروع تخرّج أو مواد الكلية'],['مشروع شخصي','عندي فكرة وعايز أبنيها'],['فضول','بحب أعرف إزاي الحاجات شغالة']] },
+    { q:'مستواك إيه دلوقتي؟', key:'level', opts:[['مبتدئ خالص','عمري ما كتبت كود'],['جرّبت قبل كده','اتفرجت على فيديوهات وجربت شوية'],['بكتب كود','بعرف أكتب برامج صغيرة']] },
+    { q:'تبدأ بمسار إيه؟', key:'path', opts:PATHS.map(p=>[p.name, p.sub]) },
+    { q:'وقتك اليومي قد إيه؟', key:'time', opts:[['١٥ دقيقة','خفيف ومنتظم'],['٣٠ دقيقة','متوسط — الأكثر اختيارًا'],['٦٠ دقيقة','جدّي ومكثّف']] },
+  ];
+  const s = steps[ob.step];
+  const chosen = ob[s.key];
+  const isLast = ob.step === steps.length-1;
+  return `
+  <div class="between">
+    <button class="iconbtn" data-go="welcome" aria-label="رجوع">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <span class="faint" style="font-size:12px">خطوة ${ob.step+1} من ${steps.length}</span>
+  </div>
+  <div class="steps">${steps.map((_,i)=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div>
+  <h2 style="font-size:21px;margin-top:20px">${s.q}</h2>
+  <div class="choice">
+    ${s.opts.map(([t,d])=>`<button class="${chosen===t?'on':''}" data-ob="${s.key}" data-val="${t}">${t}<small>${d}</small></button>`).join('')}
+  </div>
+  <div class="bottombar"><div class="wrap inner">
+    <button class="btn btn-primary" id="obNext" ${chosen?'':'disabled'}>${isLast?'جهّز خطتي ←':'التالي ←'}</button>
+  </div></div>`;
+}
+
+function viewPaths(){
+  return `
+  <h1 style="font-size:22px">المسارات</h1>
+  <p class="muted" style="font-size:13.5px;margin-top:4px">مسار واحد نشط في الأول — وبعد ما تخلّص شروطه بنفتح اللي بعده.</p>
+  <div class="paths">
+    ${PATHS.map(p=>`
+      <button class="path" data-go="${p.id==='python'?'home':'locked'}">
+        <span class="ico">${p.icon}</span>
+        <span><h3>${p.name}</h3><span class="sub">${p.sub}</span>
+        <span class="tag">${p.lessons} دروس${p.id==='python'?' · مسارك الحالي':' · مقفول'}</span></span>
+      </button>`).join('')}
+  </div>
+  <div class="empty">
+    <div class="ic">🔒</div>
+    <b>باقي المسارات بتفتح بعد شروط الانتقال</b>
+    <span>خلّص مستويات مسارك + ٧٠٪ في الاختبار النهائي + مشروع مسلَّم.</span>
+  </div>`;
+}
+
 /* ---------------- router ---------------- */
-const routes = { home: viewHome, lesson: viewLesson, skills: viewSkills };
+const routes = { welcome: viewWelcome, onboarding: viewOnboarding, paths: viewPaths, home: viewHome, lesson: viewLesson, skills: viewSkills };
 function render(route='home'){
   const app = $('#app');
-  app.innerHTML = routes[route]();
+  app.innerHTML = (routes[route]||viewHome)();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.go===route));
   if(route==='home') afterHome();
   if(route==='lesson') afterLesson();
   if(route==='skills') document.querySelectorAll('.skill .track>i').forEach((i,k)=>setTimeout(()=>i.style.width=i.dataset.w+'%',60+k*70));
+  if(route==='onboarding') afterOnboarding();
 }
 function afterHome(){
   document.querySelectorAll('[data-count]').forEach(el=>countUp(el, Number(el.dataset.count)));
@@ -474,6 +616,20 @@ function afterLesson(){
   };
 }
 
+
+function afterOnboarding(){
+  document.querySelectorAll('[data-ob]').forEach(b=>b.onclick=()=>{
+    ob[b.dataset.ob] = b.dataset.val;
+    render('onboarding');
+  });
+  const nx = $('#obNext');
+  if(nx) nx.onclick = ()=>{
+    if(ob.step < 3){ ob.step++; render('onboarding'); return; }
+    S.onboarded = true; S.goal = ob.goal; S.level = ob.level; S.goalMin = ob.time.includes('١٥')?15:(ob.time.includes('٦٠')?60:30);
+    save(); render('home'); toast('خطتك جاهزة — يلا نبدأ 👌');
+  };
+}
+
 /* interactions */
 document.addEventListener('click', e=>{
   const go = e.target.closest('[data-go]'); if(go){ e.preventDefault(); render(go.dataset.go); return; }
@@ -486,7 +642,7 @@ $('#themeBtn').onclick = ()=>{
 };
 try{ const t = localStorage.getItem('rihla:theme'); if(t) document.documentElement.dataset.theme = t; }catch(e){}
 
-render('home');
+render(S.onboarded ? 'home' : 'welcome');
 </script>
 </body>
 </html>
